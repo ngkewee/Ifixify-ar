@@ -4,6 +4,7 @@ import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
 import { CAT, CATS, WALL, MATS, SIZES, GC, buildModel, tileMaterial } from './models.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -115,23 +116,37 @@ $('#q').addEventListener('input', gridUI);
 $('#rot').addEventListener('change', e => { st.tile.rot = e.target.checked; tileUI(); refreshPreview(); });
 for (const id of ['aw','ad']) $('#'+id).addEventListener('change', e => { st[id] = Math.max(.6, Math.min(10, +e.target.value || 3)); tileUI(); refreshPreview(); });
 
-/* ---------- iPhone and fallback: model-viewer (Quick Look / WebXR) ---------- */
-const mv = $('#mv'), exporter = new GLTFExporter(); let exT = 0, lastURL = null, mvReady = false;
+/* ---------- iPhone: Apple AR Quick Look with a USDZ made on the phone ---------- */
+/* ---------- other phones without WebXR: model-viewer (GLB) ---------- */
+const mv = $('#mv'), exporter = new GLTFExporter(), usdz = new USDZExporter(); let exT = 0, lastURL = null, ready = false, job = 0;
 function queueExport() {
   if ($('#viewAR').hidden) return;
-  mvReady = false; $('#viewAR').disabled = true; clearTimeout(exT);
+  ready = false; $('#viewAR').disabled = true; $('#viewAR').textContent = 'Preparing 3D…'; clearTimeout(exT); const my = ++job;
   exT = setTimeout(async () => {
     try {
-      const obj = currentObject(), glb = await exporter.parseAsync(obj, { binary:true });
-      if (lastURL) URL.revokeObjectURL(lastURL);
-      lastURL = URL.createObjectURL(new Blob([glb], { type:'model/gltf-binary' }));
-      mv.setAttribute('ar-placement', st.tab === 'prod' && WALL.has(CAT[st.ci].p) ? 'wall' : 'floor');
-      mv.src = lastURL;
+      const obj = currentObject(), wall = st.tab === 'prod' && WALL.has(CAT[st.ci].p);
+      if (lastURL) { URL.revokeObjectURL(lastURL); lastURL = null; }
+      if (isIOS) {
+        const data = await usdz.parse(obj, { quickLookCompatible:true, maxTextureSize:1024, ar:{ anchoring:{ type:'plane' }, planeAnchoring:{ alignment: wall ? 'vertical' : 'horizontal' } } });
+        if (my !== job) return;
+        lastURL = URL.createObjectURL(new Blob([data], { type:'model/vnd.usdz+zip' })); ready = true;
+      } else {
+        const glb = await exporter.parseAsync(obj, { binary:true }); if (my !== job) return;
+        lastURL = URL.createObjectURL(new Blob([glb], { type:'model/gltf-binary' }));
+        mv.setAttribute('ar-placement', wall ? 'wall' : 'floor'); mv.src = lastURL; return; // enabled on load
+      }
     } catch (err) { console.error(err); $('#support').textContent = 'Could not prepare this item for AR.'; }
-  }, 250);
+    if (ready) { $('#viewAR').disabled = false; $('#viewAR').textContent = 'View in your room'; }
+  }, 200);
 }
-mv.addEventListener('load', () => { mvReady = true; $('#viewAR').disabled = false; });
-$('#viewAR').addEventListener('click', () => { if (mvReady) mv.activateAR(); });
+mv.addEventListener('load', () => { ready = true; $('#viewAR').disabled = false; $('#viewAR').textContent = 'View in your room'; });
+$('#viewAR').addEventListener('click', () => {
+  if (!ready || !lastURL) return;
+  if (isIOS) { // must stay inside the tap: Safari opens Quick Look from an <a rel="ar"> with an <img> child
+    const a = document.createElement('a'); a.rel = 'ar'; a.href = lastURL + '#allowsContentScaling=0'; a.appendChild(document.createElement('img'));
+    document.body.appendChild(a); a.click(); a.remove();
+  } else mv.activateAR();
+});
 
 /* ---------- live AR (WebXR, Android Chrome) ---------- */
 const ar = { scene:null, ref:null, hit:null, reticle:null, last:null, floorY:null, objs:[], sel:null, box:null, armed:st.ci, mode:'prod', corners:[], markers:[], tiles:null, sun:null, shadow:null };
@@ -249,7 +264,7 @@ $('#startAR').addEventListener('click', startAR);
   let xr = false; try { xr = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-ar'); } catch {}
   const sup = $('#support');
   if (xr) { $('#startAR').hidden = false; sup.textContent = 'Live AR is ready. Tap Start, point at the floor and place products or tiles.'; }
-  else if (isIOS) { $('#viewAR').hidden = false; sup.textContent = 'Opens Apple’s AR camera. Move or turn the item with your fingers.'; }
+  else if (isIOS) { $('#viewAR').hidden = false; sup.textContent = 'Opens your iPhone camera with the item at its real size. Drag to move it, twist with two fingers to turn it.'; }
   else { sup.textContent = 'Open this page on your phone to see items in your room. On a computer you can still turn the 3D view.'; }
   refreshPreview();
 })();
