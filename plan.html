@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>I.Fixify Floor Plan Designer</title>
+<meta name="description" content="Upload your floor plan, trace the walls, see it in 3D and furnish it with real-size furniture and appliances. By I.Fixify, Singapore.">
+<meta name="theme-color" content="#222428">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23222428'/%3E%3Cpath d='M8 19 20 9l12 10v12H8z' fill='none' stroke='%23fff' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='m14 22 4 4 8-9' fill='none' stroke='%23FFC72C' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.stage{touch-action:none}
+.tools{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.tools>*{pointer-events:auto}
+.tools .status{margin-left:auto;max-width:100%}
+.step{display:flex;gap:10px;align-items:flex-start;margin:14px 0 6px}
+.step b.n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--y);color:#222428;display:grid;place-items:center;font-size:13px}
+.step div{flex:1}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+label.btn input{position:absolute;opacity:0;width:1px;height:1px}
+label.btn{position:relative}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+.list button{display:grid;justify-items:start;text-align:left;white-space:normal;padding:8px 10px;font-weight:500;font-size:13px;line-height:1.3;height:auto;min-height:56px}
+.list button img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:#2a2c30;margin-bottom:6px}
+.list small{color:var(--mute)}
+.card{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+.modal{position:fixed;inset:0;background:#000d;display:none;place-items:center;padding:16px;z-index:9}.modal.on{display:grid}
+.modal div{max-width:760px;text-align:center}.modal img{max-width:100%;max-height:70vh;border-radius:8px;display:block;margin:0 auto 12px}
+.credit{font-size:12px;color:var(--mute);margin-top:8px}.credit a{color:var(--y)}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+</head><body>
+<header class="top">
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 19 20 7l14 12v14H6z" fill="none" stroke="#f3f2ee" stroke-width="3.2" stroke-linejoin="round"/><path d="m13 22 5 5 10-11" fill="none" stroke="#FFC72C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><b>I<i>.</i>Fixify</b><small>Floor plan designer</small></div></div>
+  <a class="btn ghost" href="./">Camera AR</a>
+</header>
+<main class="app">
+  <section class="stage" id="stage">
+    <canvas id="cv" aria-label="Floor plan and 3D view"></canvas>
+    <div class="tools">
+      <button id="vPlan" aria-pressed="true">Plan</button><button id="v3d" aria-pressed="false">3D</button>
+      <button id="cut" aria-pressed="false" hidden>Low walls</button>
+      <button id="undo">↶</button>
+      <div class="status" id="status"></div>
+    </div>
+  </section>
+  <aside class="panel">
+    <nav class="tabs" role="tablist" style="grid-template-columns:repeat(4,1fr)">
+      <button role="tab" data-tab="plan" aria-selected="true">Plan</button>
+      <button role="tab" data-tab="finish" aria-selected="false">Finishes</button>
+      <button role="tab" data-tab="furn" aria-selected="false">Furnish</button>
+      <button role="tab" data-tab="save" aria-selected="false">Save</button>
+    </nav>
+    <div class="pane on" id="p-plan">
+      <div class="step"><b class="n">1</b><div><b>Upload your floor plan</b><div class="note" style="text-align:left">A photo or screenshot of the plan (JPG or PNG). For a PDF, take a screenshot first.</div>
+        <div class="btnrow"><label class="btn pri">Upload plan<input type="file" accept="image/*" id="file"></label><button data-a="blank">Start on a grid</button><button data-a="sample">Sample flat</button></div></div></div>
+      <div class="step"><b class="n">2</b><div><b>Set the scale</b><div class="note" style="text-align:left">Tap both ends of one wall whose length you know, then type that length.</div>
+        <div class="btnrow"><button data-tool="scale">Set scale</button></div><div id="scaleBox"></div></div></div>
+      <div class="step"><b class="n">3</b><div><b>Trace the walls</b><div class="note" style="text-align:left">Tap corner to corner along each wall. Lines snap straight and to nearby corners. Tap your first corner again to close a room.</div>
+        <div class="btnrow"><button data-tool="wall">Draw walls</button><button data-a="endwall">Finish this wall</button></div>
+        <div class="btnrow" id="thick"></div></div></div>
+      <div class="step"><b class="n">4</b><div><b>Add doors and windows</b><div class="note" style="text-align:left">Choose one, then tap on a wall.</div>
+        <div class="btnrow"><button data-tool="door">Door 900</button><button data-tool="window">Window 1200</button><button data-tool="slide">Sliding door 2400</button></div></div></div>
+      <div class="step"><b class="n">5</b><div><b>Move or remove</b><div class="btnrow"><button data-tool="select">Select and move</button><button data-a="delsel" id="delsel" disabled>Remove selected</button></div></div></div>
+      <p class="note" style="text-align:left">Wall tracing is by hand for now, because plan drawings vary too much to read reliably. Scale, room floors, wall heights and the 3D model are worked out for you.</p>
+    </div>
+    <div class="pane" id="p-finish">
+      <h3>Floor finish</h3><div class="mats" id="mats"></div>
+      <h3>Tile size (mm)</h3><div class="chips" id="sizes"></div>
+      <h3>Grout</h3><div class="chips" id="gc"></div>
+      <h3>Wall colour</h3><div class="chips" id="wallc"></div>
+      <h3>Wall height</h3><div class="chips" id="wallh"></div>
+      <div class="est" id="est"></div>
+    </div>
+    <div class="pane" id="p-furn">
+      <input type="search" id="q" placeholder="Search, e.g. sofa, Samsung, lamp" aria-label="Search furniture">
+      <div class="chips" id="cats" style="margin:10px 0"></div>
+      <div id="selcard"></div>
+      <div class="list" id="list"></div>
+      <div class="credit" id="credit"></div>
+    </div>
+    <div class="pane" id="p-save">
+      <h3>Your design</h3>
+      <div class="btnrow"><button class="pri" data-a="save">Save on this phone</button><button data-a="load">Open saved design</button><button data-a="new">New design</button></div>
+      <h3>Share</h3>
+      <div class="btnrow"><button data-a="shot">Save picture</button><button data-a="glb">Download 3D file (.glb)</button></div>
+      <p class="note" style="text-align:left">Designs are kept in this browser only. The 3D file opens in most 3D apps and in Windows 3D Viewer.</p>
+    </div>
+  </aside>
+</main>
+<div class="modal" id="modal"><div><img id="mimg" alt="Your design"><p>Long-press the picture (phone) or right-click it (computer) to save or share.</p><button class="pri" data-a="close">Done</button></div></div>
+<script type="module" src="plan.js"></script>
+</body></html>

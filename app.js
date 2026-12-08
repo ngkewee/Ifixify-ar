@@ -6,6 +6,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
 import { CAT, CATS, WALL, MATS, SIZES, GC, buildModel, tileMaterial } from './models.js';
+import * as PH from './online.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -51,18 +52,20 @@ function tilePatch(w, d) { // w, d in metres, lying on the floor, uv baked so ti
 }
 function currentObject() {
   if (st.tab === 'tile') { const g = new T.Group(); g.add(tilePatch(st.aw, st.ad)); return g; }
-  const c = CAT[st.ci], g = buildModel(c);
+  const g = st.ph && onlineObj ? onlineObj.clone(true) : buildModel(CAT[st.ci]);
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return g;
 }
+let onlineObj = null; // last downloaded Poly Haven model
+const curC = () => st.ph && onlineObj ? onlineObj.userData.c : CAT[st.ci];
 function refreshPreview() {
   if (pObj) pScene.remove(pObj);
   pObj = currentObject(); pScene.add(pObj);
-  const c = CAT[st.ci], wall = st.tab === 'prod' && WALL.has(c.p);
+  const c = curC(), wall = st.tab === 'prod' && WALL.has(c.p);
   if (wall) pObj.position.y = .05;
   frameObj(pCam, pObj, orbit);
   $('#cap').innerHTML = st.tab === 'tile'
     ? `<b>${esc(MATS.find(m=>m.id===st.tile.mat).n)} tiles</b>${st.tile.size[0]} × ${st.tile.size[1]} mm · ${st.aw} × ${st.ad} m area`
-    : `<b>${esc(c.b)} ${esc(c.m)}</b>${c.approx?'≈ ':''}${c.w} × ${c.d} × ${c.h} mm (W × D × H)`;
+    : `<b>${esc(c.b)} ${esc(c.m)}</b>${c.approx?'≈ ':''}${c.w} × ${c.d} × ${c.h} mm (W × D × H)${c.online?' · free CC0 model':''}`;
   queueExport();
 }
 function previewLoop() { orbit.update(); R.render(pScene, pCam); }
@@ -81,9 +84,17 @@ function thumb(i) {
 const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { const el = e.target; io.unobserve(el); setTimeout(() => { const img = new Image(); img.alt = ''; img.src = thumb(+el.dataset.i); el.replaceWith(img); }, 0); } }, { rootMargin:'200px' });
 
 /* ---------- picker UI ---------- */
-function gridUI() {
+async function gridUI() {
   const q = ($('#q').value || '').toLowerCase().trim();
-  $('#cats').innerHTML = CATS.map(c => `<button data-cat="${esc(c)}" aria-pressed=${st.cat===c}>${esc(c)}</button>`).join('');
+  $('#cats').innerHTML = [...CATS, 'Online library'].map(c => `<button data-cat="${esc(c)}" aria-pressed=${st.cat===c}>${c === 'Online library' ? '🌐 ' : ''}${esc(c)}</button>`).join('');
+  $('#credit').innerHTML = st.cat === 'Online library' ? PH.CREDIT + '. A model downloads only when you pick it.' : '';
+  if (st.cat === 'Online library') {
+    $('#grid').innerHTML = '<p class=note>Loading the free online library…</p>';
+    try { const r = (await PH.search(q)).slice(0, 80);
+      $('#grid').innerHTML = r.map(a => `<button data-ph="${esc(a.id)}" data-name="${esc(a.name)}" aria-pressed=${st.ph===a.id}><img loading=lazy alt="" src="${a.thumb}"><span>${esc(a.name)}<br><small>Free · CC0</small></span></button>`).join('') || '<p class=note>No match in the online library.</p>'; }
+    catch (e) { $('#grid').innerHTML = `<p class=note>The online library could not be reached (${esc(e.message)}).</p>`; }
+    return;
+  }
   const list = CAT.filter(c => (st.cat === 'All' || c.c === st.cat) && (!q || (c.n + ' ' + c.c).toLowerCase().includes(q)));
   $('#grid').innerHTML = list.length ? list.map(c => `<button data-ci=${c.i} aria-pressed=${c.i===st.ci}>${thumbs[c.i]?`<img alt="" src="${thumbs[c.i]}">`:`<span class=ph data-i=${c.i}></span>`}<span><b>${esc(c.b)}</b> ${esc(c.m)}<br><small>${c.approx?'≈ ':''}${c.w} × ${c.d} × ${c.h} mm</small></span></button>`).join('')
     : '<p class=note>No match. Try a brand name.</p>';
@@ -100,12 +111,14 @@ function tileUI() {
   const area = st.aw * st.ad, n = Math.ceil(area / (t.size[0] * t.size[1] / 1e6) * 1.1);
   $('#est').innerHTML = `<b>${n} tiles</b> for ${area.toFixed(1)} m²<div class=note style="text-align:left">Includes 10% for cuts and breakage. A rough guide; we measure on site before quoting.</div>`;
 }
-document.addEventListener('click', e => {
+document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || b.closest('#arui')) return;
   const d = b.dataset;
   if (d.tab) { st.tab = d.tab; $$('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b)); $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + d.tab)); refreshPreview(); return; }
   if (d.cat) { st.cat = d.cat; gridUI(); return; }
-  if (d.ci) { st.ci = +d.ci; $$('#grid button').forEach(x => x.setAttribute('aria-pressed', x === b)); refreshPreview(); if (innerWidth < 900) $('#stage').scrollIntoView({ behavior:'smooth' }); return; }
+  if (d.ph) { $$('#grid button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#cap').innerHTML = '<b>Downloading 3D model…</b>';
+    try { onlineObj = await PH.load(d.ph, d.name); st.ph = d.ph; refreshPreview(); $('#dl').hidden = false; } catch (err) { $('#cap').innerHTML = '<b>Could not download that model.</b>' + esc(err.message); } return; }
+  if (d.ci) { st.ph = null; $('#dl').hidden = true; st.ci = +d.ci; $$('#grid button').forEach(x => x.setAttribute('aria-pressed', x === b)); refreshPreview(); if (innerWidth < 900) $('#stage').scrollIntoView({ behavior:'smooth' }); return; }
   const t = st.tile; let ch = 1;
   if (d.mat) { t.mat = d.mat; if (d.mat === 'oak' && t.size[0] >= 600 && t.size[1] >= 600) t.size = [200,1200]; }
   else if (d.size) t.size = d.size.split('x').map(Number);
@@ -124,7 +137,7 @@ function queueExport() {
   ready = false; $('#viewAR').disabled = true; $('#viewAR').textContent = 'Preparing 3D…'; clearTimeout(exT); const my = ++job;
   exT = setTimeout(async () => {
     try {
-      const obj = currentObject(), wall = st.tab === 'prod' && WALL.has(CAT[st.ci].p);
+      const obj = currentObject(), wall = st.tab === 'prod' && WALL.has(curC().p);
       if (lastURL) { URL.revokeObjectURL(lastURL); lastURL = null; }
       if (isIOS) {
         const data = await usdz.parse(obj, { quickLookCompatible:true, maxTextureSize:1024, ar:{ anchoring:{ type:'plane' }, planeAnchoring:{ alignment: wall ? 'vertical' : 'horizontal' } } });
@@ -158,7 +171,7 @@ function arScene() {
   r.matrixAutoUpdate = false; r.visible = false; s.add(r); ar.reticle = r; return s;
 }
 function arLists() {
-  $('#arlist').innerHTML = CAT.map(c => `<button data-arci=${c.i} aria-pressed=${c.i===ar.armed}>${esc(c.b)} ${esc(c.m)}</button>`).join('');
+  $('#arlist').innerHTML = (st.ph && onlineObj ? `<button data-arci="ph" aria-pressed=${ar.armed==='ph'}>🌐 ${esc(onlineObj.userData.c.n)}</button>` : '') + CAT.map(c => `<button data-arci=${c.i} aria-pressed=${c.i===ar.armed}>${esc(c.b)} ${esc(c.m)}</button>`).join('');
   $('#artiles').innerHTML = MATS.map(m => `<button data-armat=${m.id} aria-pressed=${st.tile.mat===m.id}><span class=sw style="background:${m.c}"></span> ${m.n}</button>`).join('');
   $('#arsizes').innerHTML = SIZES.map(z => `<button data-arsize=${z.join('x')} aria-pressed=${st.tile.size.join()===z.join()}>${z[0]}×${z[1]}</button>`).join('');
   const sel = $(`#arlist [data-arci="${ar.armed}"]`); if (sel) sel.scrollIntoView({ inline:'center', block:'nearest' });
@@ -208,7 +221,7 @@ async function startAR() {
   let s;
   try { s = await navigator.xr.requestSession('immersive-ar', { requiredFeatures:['hit-test'], optionalFeatures:['dom-overlay'], domOverlay:{ root:$('#arui') } }); }
   catch (err) { alert('Live AR could not start: ' + err.message); return; }
-  ar.scene = arScene(); ar.floorY = null; ar.objs = []; ar.corners = []; ar.markers = []; ar.tiles = null; ar.sel = null; ar.armed = st.ci;
+  ar.scene = arScene(); ar.floorY = null; ar.objs = []; ar.corners = []; ar.markers = []; ar.tiles = null; ar.sel = null; ar.armed = st.ph && onlineObj ? 'ph' : st.ci;
   R.setAnimationLoop(null); R.xr.setReferenceSpaceType('local'); await R.xr.setSession(s);
   ar.ref = R.xr.getReferenceSpace(); const view = await s.requestReferenceSpace('viewer'); ar.hit = await s.requestHitTestSource({ space:view });
   $('#arui').hidden = false; arLists(); arMode(st.tab === 'tile' ? 'tile' : 'prod'); select(null); arStatus('Move your phone slowly to find the floor');
@@ -242,11 +255,11 @@ $('#arui').addEventListener('beforexrselect', e => { if (e.target.closest('.arbo
 $('#arui').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.m) arMode(d.m);
-  else if (d.arci) { ar.armed = +d.arci; $$('#arlist button').forEach(x => x.setAttribute('aria-pressed', x === b)); }
+  else if (d.arci) { ar.armed = d.arci === 'ph' ? 'ph' : +d.arci; $$('#arlist button').forEach(x => x.setAttribute('aria-pressed', x === b)); }
   else if (d.armat || d.arsize) { if (d.armat) st.tile.mat = d.armat; if (d.arsize) st.tile.size = d.arsize.split('x').map(Number); arLists(); tileArea(); tileUI(); }
   else if (b.id === 'exitAR') R.xr.getSession()?.end();
   else if (b.id === 'place') { const h = hitInfo(); if (!h) { arStatus('No surface yet. Move your phone slowly over the floor.'); return; }
-    const g = buildModel(CAT[ar.armed]); g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); placeAt(g, h); ar.scene.add(g); ar.objs.push(g); select(g); }
+    const g = ar.armed === 'ph' ? onlineObj.clone(true) : buildModel(CAT[ar.armed]); g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); placeAt(g, h); ar.scene.add(g); ar.objs.push(g); select(g); }
   else if (b.id === 'move' && ar.sel) { const h = hitInfo(); if (h) { const r = ar.sel.rotation.y; placeAt(ar.sel, h); if (!h.wall) ar.sel.rotation.y = r; } }
   else if (b.id === 'turnL' && ar.sel) ar.sel.rotation.y += Math.PI / 12;
   else if (b.id === 'turnR' && ar.sel) ar.sel.rotation.y -= Math.PI / 12;
@@ -269,3 +282,6 @@ $('#startAR').addEventListener('click', startAR);
   refreshPreview();
 })();
 gridUI(); tileUI(); sizeView(); refreshPreview();
+
+$('#dl').addEventListener('click', async () => { if (!onlineObj) return; const data = await exporter.parseAsync(onlineObj.clone(true), { binary:true });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type:'model/gltf-binary' })); a.download = (st.ph || 'model') + '.glb'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); });

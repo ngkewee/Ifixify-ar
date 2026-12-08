@@ -55,3 +55,6 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .scroller{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
 .scroller button{flex:none;scroll-snap-align:start;max-width:220px;white-space:normal;line-height:1.2;font-size:13px;padding:6px 12px}
 @media(min-width:900px){.app{grid-template-columns:minmax(0,1fr) 440px;height:calc(100vh - 62px)}.stage{height:auto}.panel{overflow:auto;border-left:1px solid var(--line)}}
+
+#credit a{color:var(--y)}
+@media(max-width:480px){.top .btn{padding:0 10px}.brand small{display:none}}
