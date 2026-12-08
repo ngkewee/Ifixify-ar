@@ -1,75 +1,74 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>I.Fixify AR</title>
-<meta name="description" content="Point your phone at your room and try tiles, furniture and appliances in live AR, at real sizes. By I.Fixify, Singapore.">
-<meta name="theme-color" content="#222428">
+<title>I.Fixify Home Visualiser</title>
+<meta name="description" content="Try tiles, furniture and appliances in your own room, plan your layout in 3D and walk through it. By I.Fixify, Singapore.">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23222428'/%3E%3Cpath d='M8 19 20 9l12 10v12H8z' fill='none' stroke='%23fff' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='m14 22 4 4 8-9' fill='none' stroke='%23FFC72C' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
-<script type="module" src="./lib/model-viewer.min.js"></script>
-</head><body>
+</head><body class="hasnav">
 <header class="top">
-  <div class="brand"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 19 20 7l14 12v14H6z" fill="none" stroke="#f3f2ee" stroke-width="3.2" stroke-linejoin="round"/><path d="m13 22 5 5 10-11" fill="none" stroke="#FFC72C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <div><b>I<i>.</i>Fixify</b><small>See it in your room</small></div></div>
-  <a class="btn ghost" href="plan.html">Floor plan</a><a class="btn ghost" href="photo.html">Photo</a>
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 19 20 7l14 12v14H6z" fill="none" stroke="#222428" stroke-width="3.2" stroke-linejoin="round"/><path d="m13 22 5 5 10-11" fill="none" stroke="#FFC72C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><b>I<i>.</i>Fixify</b><small>Home visualiser</small></div></div>
+<nav class="nav" aria-label="Main">
+  <a href="./" data-p="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10H3z"/><path d="m8.5 14 2.5 2.5 4.5-5"/></svg>Home</a>
+  <a href="ar.html" data-p="ar" ><svg viewBox="0 0 24 24"><path d="M3 8V5h3M18 5h3v3M21 16v3h-3M6 19H3v-3"/><path d="m12 7 5 3v5l-5 3-5-3v-5z"/></svg>Camera</a>
+  <a href="plan.html" data-p="plan"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3z"/><path d="M11 4v7H3M11 15v5M15 11h6"/></svg>Floor plan</a>
+  <a href="photo.html" data-p="photo"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>Photo</a>
+</nav>
 </header>
-
-<main class="app">
-  <section class="stage" id="stage">
-    <canvas id="pv" aria-label="3D preview"></canvas>
-    <div class="cap" id="cap"></div>
-    <div class="go">
-      <button id="startAR" class="pri big" hidden>Start live AR</button>
-      <button id="viewAR" class="pri big" hidden>View in your room</button>
-      <p class="note" id="support">Checking what your phone supports…</p>
-    </div>
+<main class="home">
+  <section class="hero">
+    <p class="kicker">I.Fixify · Like it's our own.</p>
+    <h1>See your new home<br>before we build it.</h1>
+    <p class="sub">Try real-size furniture, tiles and carpentry in your room, or plan the whole flat in 3D and walk through it.</p>
   </section>
-  <aside class="panel">
-    <nav class="tabs" role="tablist">
-      <button role="tab" data-tab="prod" aria-selected="true">Products</button>
-      <button role="tab" data-tab="tile" aria-selected="false">Tiles</button>
-    </nav>
-    <div class="pane on" id="p-prod">
-      <input type="search" id="q" placeholder="Search brand or product, e.g. Samsung, sofa" aria-label="Search products">
-      <div class="chips" id="cats"></div>
-      <div class="grid" id="grid"></div>
-      <div class="note" id="credit"></div>
-      <button id="dl" hidden style="margin-top:10px">Download this 3D file (.glb)</button>
-      <p class="note">3D shapes are generic models at the makers' listed sizes, not brand photos. ≈ means approximate. Check the exact model before buying.</p>
-    </div>
-    <div class="pane" id="p-tile">
-      <h3>Finish</h3><div class="mats" id="mats"></div>
-      <h3>Tile size (mm)</h3><div class="chips" id="sizes"></div>
-      <h3>Layout</h3><div class="chips" id="lays"></div>
-      <label class="chk"><input type="checkbox" id="rot"> Turn tiles 90°</label>
-      <h3>Grout</h3><div class="chips" id="gw"></div><div class="chips" id="gc" style="margin-top:8px"></div>
-      <h3>Area to show (iPhone view)</h3>
-      <div class="fields"><label class="f">Width (m)<input type="number" id="aw" value="3" step="0.1" min="0.6" max="10" inputmode="decimal"></label><label class="f">Depth (m)<input type="number" id="ad" value="3" step="0.1" min="0.6" max="10" inputmode="decimal"></label></div>
-      <div class="est" id="est"></div>
-    </div>
-  </aside>
+  <section class="cards">
+    <a class="card big1" href="ar.html"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 8V5h3M18 5h3v3M21 16v3h-3M6 19H3v-3"/><path d="m12 7 5 3v5l-5 3-5-3v-5z"/><path d="M7 10l5 3 5-3M12 13v5"/></svg></span><b>Try in my room</b><small>Point your camera and place furniture or tiles</small></a>
+    <a class="card" href="plan.html"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3z"/><path d="M11 4v7H3M11 15v5M15 11h6"/></svg></span><b>Design from floor plan</b><small>Upload your plan, see it in 3D</small></a>
+    <a class="card" href="plan.html#walk"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m9 21 2-6 3 2 1 4M7 12l3-4 4 1 2 4 3 1M11 15l1-6"/></svg></span><b>Walk through</b><small>Look around at eye level, like being there</small></a>
+    <a class="card" href="photo.html"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg></span><b>Edit a room photo</b><small>Snap a photo, change tiles and walls</small></a>
+  </section>
+  <section id="mine" hidden>
+    <h2>My designs</h2>
+    <a class="saved" href="plan.html"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10H3z"/></svg></span><span><b>Saved floor plan</b><small id="mineInfo"></small></span><span class="go2">Open ›</span></a>
+  </section>
+  <section class="how">
+    <h2>How it works</h2>
+    <ol><li><b>Pick a space.</b> Your room through the camera, or your floor plan.</li><li><b>Make it yours.</b> 50+ branded items at real sizes, tiles from 300×300 to 600×1200, wall colours.</li><li><b>See it for real.</b> Walk through in 3D, save a picture and show us.</li></ol>
+  </section>
+  <p class="foot">3D items are generic shapes at the makers' listed sizes, not brand photos. Free online models by Poly Haven.</p>
 </main>
-
-<!-- Live AR overlay (Android Chrome, WebXR) -->
-<div id="arui" hidden>
-  <div class="artop"><button id="exitAR">✕ Exit</button><div class="status" id="status">Move your phone slowly to find the floor</div></div>
-  <div class="arbottom">
-    <div class="chips" id="armode"><button data-m="prod" aria-pressed="true">Products</button><button data-m="tile" aria-pressed="false">Tiles</button></div>
-    <div id="arprod">
-      <div class="scroller" id="arlist"></div>
-      <div class="row"><button class="pri" id="place">Place here</button><button id="move" disabled>Move here</button><button id="turnL" disabled>⟲</button><button id="turnR" disabled>⟳</button><button id="del" disabled>Remove</button></div>
-    </div>
-    <div id="artile" hidden>
-      <div class="scroller" id="artiles"></div>
-      <div class="scroller" id="arsizes"></div>
-      <div class="row"><button class="pri" id="corner">Add corner (0/4)</button><button id="clearT">Start again</button></div>
-    </div>
-  </div>
-</div>
-
-<model-viewer id="mv" ar ar-modes="webxr quick-look" ar-scale="fixed" ar-placement="floor" shadow-intensity="1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-hidden="true"></model-viewer>
-<script type="module" src="app.js"></script>
+<style>
+.home{max-width:980px;margin:0 auto;padding:8px 16px 32px}
+.hero{padding:22px 4px 8px}
+.kicker{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.02em}
+.hero h1{font-size:clamp(28px,7.5vw,44px);line-height:1.08;margin:0 0 10px;font-weight:800;letter-spacing:-.01em}
+.hero .sub{margin:0;color:var(--mute);font-size:16px;max-width:560px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.card{display:grid;align-content:start;gap:4px;background:#fff;border-radius:20px;padding:16px;color:var(--ink);text-decoration:none;box-shadow:var(--sh);min-height:150px;transition:transform .15s}
+.card:active{transform:scale(.98)}
+.card b{font-size:16px;margin-top:8px}.card small{color:var(--mute);font-size:13px;line-height:1.35}
+.card .ic{width:46px;height:46px;border-radius:14px;background:#fff3cc;display:grid;place-items:center}
+.ic svg{width:26px;height:26px;fill:none;stroke:#222428;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card.big1{grid-column:1/-1;background:#222428;color:#fff;min-height:170px;background-image:radial-gradient(90% 120% at 100% 0%,#3a3c41,#222428 60%)}
+.card.big1 small{color:#cfcdc8}.card.big1 .ic{background:var(--y)}.card.big1 b{font-size:20px}
+h2{font-size:18px;margin:28px 4px 10px}
+.saved{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:12px 14px;color:var(--ink);text-decoration:none;box-shadow:var(--sh)}
+.saved .ic{width:40px;height:40px;border-radius:12px;background:#fff3cc;display:grid;place-items:center;flex:none}
+.saved small{display:block;color:var(--mute);font-size:13px}.saved .go2{margin-left:auto;font-weight:600}
+.how ol{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+.how li{background:#fff;border-radius:16px;padding:12px 14px 12px 52px;position:relative;box-shadow:var(--sh);color:var(--mute);counter-increment:s}
+.how li b{color:var(--ink)}
+.how li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--y);display:grid;place-items:center;font-weight:800;color:#222428;font-size:13px}
+.foot{font-size:12px;color:var(--mute);margin:24px 4px 0}
+.cards .card:last-child{grid-column:1/-1;min-height:0;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}.cards .card:last-child .ic{grid-row:1/3}.cards .card:last-child b{margin:0}
+@media(min-width:760px){.cards .card:last-child{grid-column:2/4;display:grid;grid-template-columns:none}.cards .card:last-child .ic{grid-row:auto}.cards{grid-template-columns:2fr 1fr 1fr}.card.big1{grid-column:1;grid-row:1/3;min-height:0}}
+</style>
+<script>
+try { const s = localStorage.getItem('ifixify-plan-v1'); if (s) { const d = JSON.parse(s); document.getElementById('mine').hidden = false; document.getElementById('mineInfo').textContent = `${d.walls.length} walls · ${d.items.length} items`; } } catch {}
+</script>
 </body></html>

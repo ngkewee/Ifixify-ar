@@ -24,10 +24,10 @@ const cv = $('#cv'), stage = $('#stage');
 const R = new T.WebGLRenderer({ canvas:cv, antialias:true, preserveDrawingBuffer:true });
 R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = .9;
 R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
-const scene = new T.Scene(); scene.background = new T.Color('#1b1c1f'); scene.environment = new T.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture;
+const scene = new T.Scene(); scene.background = new T.Color('#eeece7'); scene.environment = new T.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture;
 scene.add(new T.HemisphereLight(0xffffff, 0x8a7f70, .8));
 const sun = new T.DirectionalLight(0xfff3e2, 2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0004; sun.shadow.radius = 4; scene.add(sun, sun.target);
-const ground = new T.Mesh(new T.PlaneGeometry(200, 200), new T.MeshStandardMaterial({ color:'#2a2b2f', roughness:1 })); ground.rotation.x = -Math.PI/2; ground.position.y = -.01; ground.receiveShadow = true; scene.add(ground);
+const ground = new T.Mesh(new T.PlaneGeometry(200, 200), new T.MeshStandardMaterial({ color:'#e2dfd8', roughness:1 })); ground.rotation.x = -Math.PI/2; ground.position.y = -.01; ground.receiveShadow = true; scene.add(ground);
 const gUnder = new T.Group(), gFloor = new T.Group(), gWalls = new T.Group(), gItems = new T.Group(), gHelp = new T.Group(); scene.add(gUnder, gFloor, gWalls, gItems, gHelp);
 const camP = new T.OrthographicCamera(-5, 5, 5, -5, .1, 200); camP.up.set(0, 0, -1);
 const cam3 = new T.PerspectiveCamera(50, 1, .05, 300);
@@ -59,7 +59,7 @@ const clear = g => { while (g.children.length) { const o = g.children.pop(); o.t
 let underTex = null, underImg = null;
 function buildUnder() {
   clear(gUnder); if (!D.img) { // grid for a blank plan
-    const W = D.imgW * D.mpp, H = D.imgH * D.mpp, gr = new T.GridHelper(Math.max(W, H), Math.round(Math.max(W, H)), 0x55575c, 0x3a3c40); gr.position.set(W/2, .004, H/2); gUnder.add(gr); return; }
+    const W = D.imgW * D.mpp, H = D.imgH * D.mpp, gr = new T.GridHelper(Math.max(W, H), Math.round(Math.max(W, H)), 0xb9b5ac, 0xd6d2ca); gr.position.set(W/2, .004, H/2); gUnder.add(gr); return; }
   const go = () => { const m = new T.Mesh(new T.PlaneGeometry(D.imgW * D.mpp, D.imgH * D.mpp), new T.MeshBasicMaterial({ map:underTex, transparent:true, opacity: D.walls.length ? .4 : .9, depthWrite:false }));
     m.rotation.x = -Math.PI/2; m.position.set(D.imgW * D.mpp / 2, .02, D.imgH * D.mpp / 2); m.renderOrder = 2; gUnder.add(m); gUnder.visible = view === 'plan'; };
   if (underImg && underImg.src === D.img) return go();
@@ -267,7 +267,7 @@ function setView(v) {
   const was = view; view = v; $('#vPlan').setAttribute('aria-pressed', v === 'plan'); $('#v3d').setAttribute('aria-pressed', v === '3d'); $('#vWalk').setAttribute('aria-pressed', v === 'walk'); $('#cut').hidden = v !== '3d'; $('#joy').hidden = v !== 'walk';
   ctlP.enabled = v === 'plan'; ctl3.enabled = v === '3d'; gUnder.visible = v === 'plan'; gHelp.visible = v !== 'walk'; if (v !== 'plan' && tool !== 'select') { tool = 'select'; chain = null; }
   if (v === 'walk') { if (was !== 'walk') { WK.saved = { p:cam3.position.clone(), q:cam3.quaternion.clone() }; enterWalk(); } scene.background.set('#dfe3e6'); ground.material.color.set('#b7bdb0'); }
-  else { scene.background.set('#1b1c1f'); ground.material.color.set('#2a2b2f'); if (was === 'walk') { cam3.fov = 50; cam3.updateProjectionMatrix(); if (WK.saved) { cam3.position.copy(WK.saved.p); cam3.quaternion.copy(WK.saved.q); } ctl3.update(); } }
+  else { scene.background.set('#eeece7'); ground.material.color.set('#e2dfd8'); if (was === 'walk') { cam3.fov = 50; cam3.updateProjectionMatrix(); if (WK.saved) { cam3.position.copy(WK.saved.p); cam3.quaternion.copy(WK.saved.q); } ctl3.update(); } }
   placeLamps(v === 'walk'); buildWalls(); buildCeil(); helpers(); ui(); }
 let fcat = 'All';
 function ui() {
