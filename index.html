@@ -8,67 +8,104 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
 </head><body class="hasnav">
-<header class="top">
-  <div class="brand"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 19 20 7l14 12v14H6z" fill="none" stroke="#222428" stroke-width="3.2" stroke-linejoin="round"/><path d="m13 22 5 5 10-11" fill="none" stroke="#FFC72C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <div><b>I<i>.</i>Fixify</b><small>Home visualiser</small></div></div>
+<main class="home">
+  <header class="hi">
+    <div><p>Hello 👋</p><h1>Design your<br>dream home</h1></div>
+    <span class="av" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M6 19 20 7l14 12v14H6z" fill="none" stroke="#222428" stroke-width="3.2" stroke-linejoin="round"/><path d="m13 22 5 5 10-11" fill="none" stroke="#FFC72C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  </header>
+  <form class="search" action="ar.html" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input name="q" type="search" placeholder="Search sofas, TVs, Samsung, IKEA…" aria-label="Search products">
+    <button class="fbtn" aria-label="Search"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+  </form>
+
+  <div class="sec"><h2>Start your project</h2></div>
+  <div class="chips" role="tablist" id="chips">
+    <button aria-pressed="true" data-f="all">All</button><button aria-pressed="false" data-f="room">In my room</button><button aria-pressed="false" data-f="plan">Floor plan</button><button aria-pressed="false" data-f="photo">Photo</button>
+  </div>
+  <div class="rail" id="rail">
+    <a class="hero" data-f="room" href="ar.html"><img src="assets/room-living2.jpg" alt=""><span class="fav" aria-hidden="true">♡</span>
+      <div class="glass"><small>Camera AR · real size</small><b>Try in my room</b><span class="meta">★ 50+ branded items</span><span class="cta">Open camera <i>›</i></span></div></a>
+    <a class="hero" data-f="plan" href="plan.html#walk"><img src="assets/room-living.jpg" alt=""><span class="fav" aria-hidden="true">♡</span>
+      <div class="glass"><small>Real-life view</small><b>Walk through</b><span class="meta">Eye-level, like being there</span><span class="cta">Start walking <i>›</i></span></div></a>
+    <a class="hero" data-f="plan" href="plan.html"><img src="assets/plan-3d.jpg" alt=""><span class="fav" aria-hidden="true">♡</span>
+      <div class="glass"><small>Upload your plan</small><b>Design in 3D</b><span class="meta">Walls, tiles, furniture</span><span class="cta">Open planner <i>›</i></span></div></a>
+    <a class="hero" data-f="photo" href="photo.html"><img src="assets/photo-room.jpg" alt=""><span class="fav" aria-hidden="true">♡</span>
+      <div class="glass"><small>Snap and edit</small><b>Room photo</b><span class="meta">Tiles 300×300 to 600×1200</span><span class="cta">Choose photo <i>›</i></span></div></a>
+  </div>
+
+  <section id="mine" hidden>
+    <div class="sec"><h2>My designs</h2><a href="plan.html">See all</a></div>
+    <a class="saved" href="plan.html"><img src="assets/room-bedroom.jpg" alt=""><span><b>My floor plan</b><small id="mineInfo"></small></span><i class="arrow">›</i></a>
+  </section>
+
+  <div class="sec"><h2>Popular in Singapore homes</h2><a href="ar.html">See all</a></div>
+  <div class="rail small">
+    <a class="prod" href="ar.html?item=Dawson%203%20seater"><span class="pimg"><img src="assets/p-sofa.png" alt=""></span><small>Castlery</small><b>Dawson 3 seater</b><span class="sz">≈ 2280 × 950 mm</span><i class="arrow">›</i></a>
+    <a class="prod" href="ar.html?item=Bespoke%20AI%20French%20Door%20648L"><span class="pimg"><img src="assets/p-fridge.png" alt=""></span><small>Samsung</small><b>Bespoke AI French Door</b><span class="sz">912 × 683 mm</span><i class="arrow">›</i></a>
+    <a class="prod" href="ar.html?item=STRANDMON%20wing%20chair"><span class="pimg"><img src="assets/p-wing.png" alt=""></span><small>IKEA</small><b>STRANDMON wing chair</b><span class="sz">820 × 960 mm</span><i class="arrow">›</i></a>
+    <a class="prod" href="ar.html?item=Foodi%20Dual%20Zone%20air%20fryer%20AF300"><span class="pimg"><img src="assets/p-airfryer.png" alt=""></span><small>Ninja</small><b>Foodi Dual Zone AF300</b><span class="sz">380 × 265 mm</span><i class="arrow">›</i></a>
+    <a class="prod" href="ar.html?item=LISABO%20dining%20table%20140"><span class="pimg"><img src="assets/p-table.png" alt=""></span><small>IKEA</small><b>LISABO dining table</b><span class="sz">1400 × 780 mm</span><i class="arrow">›</i></a>
+    <a class="prod" href="ar.html?item=The%20Frame%2065%22"><span class="pimg"><img src="assets/p-frame.png" alt=""></span><small>Samsung</small><b>The Frame 65"</b><span class="sz">1459 × 835 mm</span><i class="arrow">›</i></a>
+  </div>
+
+  <div class="sec"><h2>Try new tiles</h2><a href="ar.html?tab=tile">See all</a></div>
+  <a class="tilecard" href="ar.html?tab=tile"><span class="sw4"><i style="background:#ece9e4"></i><i style="background:#c9b79c"></i><i style="background:#8d8b86"></i><i style="background:#b58a5a"></i></span><span><b>Marble, terrazzo, oak and more</b><small>300×300 up to 600×1200, any grout colour</small></span><i class="arrow">›</i></a>
+
+  <p class="foot">I.Fixify · Like it's our own. 3D items are generic shapes at the makers' listed sizes, not brand photos. Free online models by Poly Haven.</p>
+</main>
 <nav class="nav" aria-label="Main">
   <a href="./" data-p="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10H3z"/><path d="m8.5 14 2.5 2.5 4.5-5"/></svg>Home</a>
   <a href="ar.html" data-p="ar" ><svg viewBox="0 0 24 24"><path d="M3 8V5h3M18 5h3v3M21 16v3h-3M6 19H3v-3"/><path d="m12 7 5 3v5l-5 3-5-3v-5z"/></svg>Camera</a>
   <a href="plan.html" data-p="plan"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3z"/><path d="M11 4v7H3M11 15v5M15 11h6"/></svg>Floor plan</a>
   <a href="photo.html" data-p="photo"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>Photo</a>
 </nav>
-</header>
-<main class="home">
-  <section class="hero">
-    <p class="kicker">I.Fixify · Like it's our own.</p>
-    <h1>See your new home<br>before we build it.</h1>
-    <p class="sub">Try real-size furniture, tiles and carpentry in your room, or plan the whole flat in 3D and walk through it.</p>
-  </section>
-  <section class="cards">
-    <a class="card big1" href="ar.html"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 8V5h3M18 5h3v3M21 16v3h-3M6 19H3v-3"/><path d="m12 7 5 3v5l-5 3-5-3v-5z"/><path d="M7 10l5 3 5-3M12 13v5"/></svg></span><b>Try in my room</b><small>Point your camera and place furniture or tiles</small></a>
-    <a class="card" href="plan.html"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3z"/><path d="M11 4v7H3M11 15v5M15 11h6"/></svg></span><b>Design from floor plan</b><small>Upload your plan, see it in 3D</small></a>
-    <a class="card" href="plan.html#walk"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m9 21 2-6 3 2 1 4M7 12l3-4 4 1 2 4 3 1M11 15l1-6"/></svg></span><b>Walk through</b><small>Look around at eye level, like being there</small></a>
-    <a class="card" href="photo.html"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg></span><b>Edit a room photo</b><small>Snap a photo, change tiles and walls</small></a>
-  </section>
-  <section id="mine" hidden>
-    <h2>My designs</h2>
-    <a class="saved" href="plan.html"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10H3z"/></svg></span><span><b>Saved floor plan</b><small id="mineInfo"></small></span><span class="go2">Open ›</span></a>
-  </section>
-  <section class="how">
-    <h2>How it works</h2>
-    <ol><li><b>Pick a space.</b> Your room through the camera, or your floor plan.</li><li><b>Make it yours.</b> 50+ branded items at real sizes, tiles from 300×300 to 600×1200, wall colours.</li><li><b>See it for real.</b> Walk through in 3D, save a picture and show us.</li></ol>
-  </section>
-  <p class="foot">3D items are generic shapes at the makers' listed sizes, not brand photos. Free online models by Poly Haven.</p>
-</main>
 <style>
-.home{max-width:980px;margin:0 auto;padding:8px 16px 32px}
-.hero{padding:22px 4px 8px}
-.kicker{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.02em}
-.hero h1{font-size:clamp(28px,7.5vw,44px);line-height:1.08;margin:0 0 10px;font-weight:800;letter-spacing:-.01em}
-.hero .sub{margin:0;color:var(--mute);font-size:16px;max-width:560px}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
-.card{display:grid;align-content:start;gap:4px;background:#fff;border-radius:20px;padding:16px;color:var(--ink);text-decoration:none;box-shadow:var(--sh);min-height:150px;transition:transform .15s}
-.card:active{transform:scale(.98)}
-.card b{font-size:16px;margin-top:8px}.card small{color:var(--mute);font-size:13px;line-height:1.35}
-.card .ic{width:46px;height:46px;border-radius:14px;background:#fff3cc;display:grid;place-items:center}
-.ic svg{width:26px;height:26px;fill:none;stroke:#222428;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.card.big1{grid-column:1/-1;background:#222428;color:#fff;min-height:170px;background-image:radial-gradient(90% 120% at 100% 0%,#3a3c41,#222428 60%)}
-.card.big1 small{color:#cfcdc8}.card.big1 .ic{background:var(--y)}.card.big1 b{font-size:20px}
-h2{font-size:18px;margin:28px 4px 10px}
-.saved{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:12px 14px;color:var(--ink);text-decoration:none;box-shadow:var(--sh)}
-.saved .ic{width:40px;height:40px;border-radius:12px;background:#fff3cc;display:grid;place-items:center;flex:none}
-.saved small{display:block;color:var(--mute);font-size:13px}.saved .go2{margin-left:auto;font-weight:600}
-.how ol{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
-.how li{background:#fff;border-radius:16px;padding:12px 14px 12px 52px;position:relative;box-shadow:var(--sh);color:var(--mute);counter-increment:s}
-.how li b{color:var(--ink)}
-.how li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--y);display:grid;place-items:center;font-weight:800;color:#222428;font-size:13px}
-.foot{font-size:12px;color:var(--mute);margin:24px 4px 0}
-.cards .card:last-child{grid-column:1/-1;min-height:0;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}.cards .card:last-child .ic{grid-row:1/3}.cards .card:last-child b{margin:0}
-@media(min-width:760px){.cards .card:last-child{grid-column:2/4;display:grid;grid-template-columns:none}.cards .card:last-child .ic{grid-row:auto}.cards{grid-template-columns:2fr 1fr 1fr}.card.big1{grid-column:1;grid-row:1/3;min-height:0}}
+body{background:#f2f2f0}
+.home{max-width:1000px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 0 24px}
+.home>*:not(.rail){margin-left:20px;margin-right:20px}
+.hi{display:flex;align-items:flex-start;justify-content:space-between;padding-top:10px}
+.hi p{margin:0 0 4px;color:var(--mute);font-weight:500}
+.hi h1{margin:0;font-size:clamp(30px,8.4vw,46px);line-height:1.04;letter-spacing:-.02em;font-weight:800}
+.av{width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:var(--sh);flex:none}.av svg{width:30px;height:30px}
+.search{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:6px 6px 6px 18px;margin-top:20px;box-shadow:var(--sh)}
+.search>svg{width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:2;flex:none}
+.search input{flex:1;border:0;background:none;font:inherit;font-size:16px;color:var(--ink);min-height:44px;outline:none;padding:0}
+.fbtn{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:#222428;border:0}.fbtn svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin-top:28px}
+.sec h2{margin:0;font-size:20px;letter-spacing:-.01em}.sec a{color:var(--mute);font-size:14px;font-weight:600;text-decoration:none}
+.home .chips{margin-top:12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.home .chips button{flex:none;border:0;background:transparent;color:var(--mute);min-height:40px;padding:0 18px}
+.home .chips button[aria-pressed=true]{background:#222428;color:#fff;box-shadow:none}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 20px 8px;scrollbar-width:none;scroll-padding:0 20px}
+.rail::-webkit-scrollbar,.home .chips::-webkit-scrollbar{display:none}
+.hero{flex:none;width:min(76vw,330px);aspect-ratio:4/5.3;border-radius:30px;position:relative;overflow:hidden;scroll-snap-align:start;box-shadow:0 14px 34px #2224282e;color:#fff;text-decoration:none;background:#ddd}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#0000008c)}
+.fav{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;background:#ffffffd9;color:#222428;display:grid;place-items:center;font-size:20px;z-index:1;backdrop-filter:blur(6px)}
+.glass{position:absolute;left:12px;right:12px;bottom:12px;z-index:1;border-radius:22px;padding:14px 14px 12px;background:#2224288a;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:grid;gap:2px}
+.glass small{color:#e9e7e2;font-size:12px}.glass b{font-size:22px;letter-spacing:-.01em}.glass .meta{font-size:13px;color:#e9e7e2}
+.cta{margin-top:10px;display:flex;align-items:center;justify-content:space-between;background:#ffffff1f;border-radius:999px;padding:6px 6px 6px 16px;font-weight:600;font-size:14px}
+.cta i{font-style:normal;width:34px;height:34px;border-radius:50%;background:#fff;color:#222428;display:grid;place-items:center;font-size:22px;line-height:1}
+.hero.hide{display:none}
+.rail.small{padding-top:12px}
+.prod{flex:none;width:168px;background:#fff;border-radius:24px;padding:10px 12px 12px;scroll-snap-align:start;color:var(--ink);text-decoration:none;box-shadow:var(--sh);position:relative;display:grid;gap:1px}
+.pimg{height:120px;border-radius:18px;background:#f5f4f1;display:grid;place-items:center;margin-bottom:8px}.pimg img{max-width:86%;max-height:100px}
+.prod small{color:var(--mute);font-size:12px}.prod b{font-size:14px;line-height:1.25;padding-right:28px}.prod .sz{font-size:12px;color:var(--mute)}
+.arrow{font-style:normal;width:32px;height:32px;border-radius:50%;background:#222428;color:#fff;display:grid;place-items:center;font-size:20px;line-height:1;flex:none}
+.prod .arrow{position:absolute;right:10px;bottom:10px}
+.saved,.tilecard{display:flex;align-items:center;gap:14px;background:#fff;border-radius:24px;padding:10px 12px 10px 10px;margin-top:12px;color:var(--ink);text-decoration:none;box-shadow:var(--sh)}
+.saved img{width:64px;height:64px;border-radius:16px;object-fit:cover}.saved small,.tilecard small{display:block;color:var(--mute);font-size:13px}.saved .arrow,.tilecard .arrow{margin-left:auto}
+.sw4{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:64px;height:64px;border-radius:16px;overflow:hidden;flex:none}.sw4 i{display:block}
+.foot{font-size:12px;color:var(--mute);margin-top:28px!important}
+@media(min-width:900px){.home{padding-top:28px}.hero{width:300px}}
 </style>
 <script>
-try { const s = localStorage.getItem('ifixify-plan-v1'); if (s) { const d = JSON.parse(s); document.getElementById('mine').hidden = false; document.getElementById('mineInfo').textContent = `${d.walls.length} walls · ${d.items.length} items`; } } catch {}
+try { const s = localStorage.getItem('ifixify-plan-v1'); if (s) { const d = JSON.parse(s); document.getElementById('mine').hidden = false; document.getElementById('mineInfo').textContent = `${d.walls.length} walls · ${d.items.length} items · saved on this phone`; } } catch {}
+document.getElementById('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#chips button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  document.querySelectorAll('#rail .hero').forEach(h => h.classList.toggle('hide', b.dataset.f !== 'all' && h.dataset.f !== b.dataset.f)); });
+document.querySelectorAll('.fav').forEach(f => f.addEventListener('click', e => { e.preventDefault(); f.textContent = f.textContent === '♡' ? '♥' : '♡'; }));
 </script>
 </body></html>

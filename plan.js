@@ -138,7 +138,7 @@ const EYE = 1.6, SPEED = 1.4, RAD = .22, WK = { x:0, z:0, yaw:0, pitch:0, mx:0, 
 const gCeil = new T.Group(); scene.add(gCeil);
 function buildCeil() {
   clear(gCeil); if (view !== 'walk') return;
-  const m = new T.MeshStandardMaterial({ color:'#fbfaf7', roughness:.95, side:T.DoubleSide });
+  const m = new T.MeshStandardMaterial({ color:'#fbfaf7', roughness:.95, side:T.DoubleSide, emissive:'#efece6', emissiveIntensity:.55 });
   for (const p of roomPolys()) { const g = new T.ShapeGeometry(new T.Shape(p.map(q => new T.Vector2(q[0] * D.mpp, -q[1] * D.mpp)))); const c = new T.Mesh(g, m); c.rotation.x = -Math.PI/2; c.position.y = D.wallH; gCeil.add(c);
   }
 }
@@ -174,9 +174,14 @@ function enterWalk() {
   // start in the most open spot of the home, looking down its longest view
   const p = roomPolys()[0]; let best = { x:ctl3.target.x, z:ctl3.target.z, c:-1 };
   if (p) { const xs = p.map(q => q[0] * D.mpp), zs = p.map(q => q[1] * D.mpp), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
-    for (let x = x0 + .4; x < x1; x += .25) for (let z = z0 + .4; z < z1; z += .25) { const c = clearance(x, z); if (c > best.c && !blocked(x, z)) best = { x, z, c }; } }
+    for (let x = x0 + .4; x < x1; x += .25) for (let z = z0 + .4; z < z1; z += .25) { const c = Math.min(clearance(x, z), 1.2); if (c > best.c && !blocked(x, z)) best = { x, z, c }; } }
   let yaw = 0, far = 0; for (let a = 0; a < 6.28; a += .26) { let d = 0; while (d < 12 && !blocked(best.x - Math.sin(a) * d, best.z - Math.cos(a) * d)) d += .2; if (d > far) { far = d; yaw = a; } }
-  Object.assign(WK, { x:best.x, z:best.z, yaw, pitch:-.08, mx:0, mz:0 }); cam3.fov = 70; cam3.updateProjectionMatrix();
+  const seen = (x, z) => { const L = Math.hypot(x - best.x, z - best.z); for (let d = .3; d < L - .5; d += .2) if (blocked(best.x + (x - best.x) * d / L, best.z + (z - best.z) * d / L)) return false; return true; };
+  const near = D.items.filter(it => it.k === 'cat' && Math.hypot(it.x * D.mpp - best.x, it.y * D.mpp - best.z) < 7 && seen(it.x * D.mpp, it.y * D.mpp));
+  if (near.length) { const cx = near.reduce((a, it) => a + it.x * D.mpp, 0) / near.length, cz = near.reduce((a, it) => a + it.y * D.mpp, 0) / near.length; yaw = Math.atan2(-(cx - best.x), -(cz - best.z)); }
+  Object.assign(WK, { x:best.x, z:best.z, yaw, pitch:-.08, mx:0, mz:0 });
+  const h = location.hash.match(/walk=([\d.-]+),([\d.-]+),([\d.-]+)(?:,([\d.-]+))?/); if (h) Object.assign(WK, { x:+h[1], z:+h[2], yaw:+h[3] * Math.PI / 180, pitch:(+h[4] || -5) * Math.PI / 180 });
+  cam3.fov = 70; cam3.updateProjectionMatrix();
 }
 let look = null;
 cv.addEventListener('pointerdown', e => { if (view !== 'walk') return; look = { x:e.clientX, y:e.clientY, id:e.pointerId }; cv.setPointerCapture(e.pointerId); });
@@ -374,4 +379,4 @@ function loadSample() {
 
 /* ---------- start ---------- */
 try { const s = localStorage.getItem(KEY); if (s) { D = JSON.parse(s); commit(); frame(); rebuild(); } else loadSample(); } catch { loadSample(); }
-setView(location.hash === '#3d' ? '3d' : location.hash === '#walk' ? 'walk' : 'plan');
+setView(location.hash === '#3d' ? '3d' : location.hash.startsWith('#walk') ? 'walk' : 'plan');

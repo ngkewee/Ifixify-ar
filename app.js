@@ -281,6 +281,9 @@ $('#startAR').addEventListener('click', startAR);
   else { sup.textContent = 'Open this page on your phone to see items in your room. On a computer you can still turn the 3D view.'; }
   refreshPreview();
 })();
+{ const u = new URLSearchParams(location.search); if (u.get('q')) $('#q').value = u.get('q');
+  const it = u.get('item'); if (it) { const c = CAT.find(c => c.m === it); if (c) st.ci = c.i; }
+  if (u.get('tab') === 'tile') document.querySelector('[data-tab=tile]')?.click(); }
 gridUI(); tileUI(); sizeView(); refreshPreview();
 
 $('#dl').addEventListener('click', async () => { if (!onlineObj) return; const data = await exporter.parseAsync(onlineObj.clone(true), { binary:true });
