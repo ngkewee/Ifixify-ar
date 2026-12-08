@@ -50,7 +50,8 @@ function frame() {
   size();
 }
 new ResizeObserver(size).observe(stage);
-R.setAnimationLoop(() => { if (view === '3d') ctl3.update(); R.render(scene, cam()); });
+let lastT = performance.now();
+R.setAnimationLoop(t => { const dt = Math.min(.05, (t - lastT) / 1000); lastT = t; if (view === '3d') ctl3.update(); if (view === 'walk') walkStep(dt); R.render(scene, cam()); });
 
 /* ---------- builders ---------- */
 const w3 = p => new T.Vector3(p[0] * D.mpp, 0, p[1] * D.mpp);
@@ -132,7 +133,66 @@ function helpers() {
   if (sel && sel.k === 'wall' && D.walls[sel.i]) { const w = D.walls[sel.i]; ln(w.a, w.b); mk(w.a); mk(w.b); }
   if (sel && sel.k === 'item') { const g = cache.get(sel.id); if (g) { const b = new T.BoxHelper(g, 0xFFC72C); b.renderOrder = 9; b.material.depthTest = false; gHelp.add(b); } }
 }
-function rebuild(all = true) { if (all) { buildUnder(); buildFloor(); } buildWalls(); buildItems(); ui(); }
+/* ---------- walk-through (eye height, first person) ---------- */
+const EYE = 1.6, SPEED = 1.4, RAD = .22, WK = { x:0, z:0, yaw:0, pitch:0, mx:0, mz:0, keys:{} };
+const gCeil = new T.Group(); scene.add(gCeil);
+function buildCeil() {
+  clear(gCeil); if (view !== 'walk') return;
+  const m = new T.MeshStandardMaterial({ color:'#fbfaf7', roughness:.95, side:T.DoubleSide });
+  for (const p of roomPolys()) { const g = new T.ShapeGeometry(new T.Shape(p.map(q => new T.Vector2(q[0] * D.mpp, -q[1] * D.mpp)))); const c = new T.Mesh(g, m); c.rotation.x = -Math.PI/2; c.position.y = D.wallH; gCeil.add(c);
+  }
+}
+const lamps = []; for (let i = 0; i < 4; i++) { const l = new T.PointLight(0xfff0dc, 0, 9, 1.6); lamps.push(l); scene.add(l); }
+function placeLamps(on) {
+  const polys = roomPolys(); let k = 0;
+  for (const p of polys) { const xs = p.map(q => q[0]), ys = p.map(q => q[1]); const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    for (const fx of [.3, .7]) for (const fy of [.3, .7]) { if (k >= lamps.length) break; lamps[k].position.set((x0 + (x1 - x0) * fx) * D.mpp, D.wallH - .15, (y0 + (y1 - y0) * fy) * D.mpp); lamps[k].intensity = on ? 3.2 : 0; k++; } }
+  for (; k < lamps.length; k++) lamps[k].intensity = 0;
+}
+function blocked(x, z) {
+  for (const w of D.walls) {
+    const ax = w.a[0] * D.mpp, az = w.a[1] * D.mpp, bx = w.b[0] * D.mpp, bz = w.b[1] * D.mpp, dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); if (L < .05) continue;
+    const s = ((x - ax) * dx + (z - az) * dz) / L, t = (w.t || D.thick) / 2 + RAD;
+    if (s < -t || s > L + t) continue;
+    const d = Math.abs((x - ax) * dz - (z - az) * dx) / L; if (d >= t) continue;
+    if ((w.ops || []).some(o => o.k !== 'window' && Math.abs(s - o.at) < o.w / 2 - RAD * .6)) continue;
+    return true;
+  }
+  return false;
+}
+function walkStep(dt) {
+  const k = WK.keys; let f = WK.mz + ((k.KeyW || k.ArrowUp) ? 1 : 0) - ((k.KeyS || k.ArrowDown) ? 1 : 0), r = WK.mx + ((k.KeyD) ? 1 : 0) - ((k.KeyA) ? 1 : 0);
+  if (k.ArrowLeft) WK.yaw += 1.6 * dt; if (k.ArrowRight) WK.yaw -= 1.6 * dt;
+  const n = Math.hypot(f, r); if (n > 1) { f /= n; r /= n; }
+  if (n > .02) { const sy = Math.sin(WK.yaw), cy = Math.cos(WK.yaw), vx = (-sy * f + cy * r) * SPEED * dt, vz = (-cy * f - sy * r) * SPEED * dt;
+    if (!blocked(WK.x + vx, WK.z)) WK.x += vx; if (!blocked(WK.x, WK.z + vz)) WK.z += vz; }
+  cam3.position.set(WK.x, EYE, WK.z); cam3.rotation.set(WK.pitch, WK.yaw, 0, 'YXZ');
+}
+function clearance(x, z) { let m = 9; for (const w of D.walls) { const ax = w.a[0] * D.mpp, az = w.a[1] * D.mpp, dx = w.b[0] * D.mpp - ax, dz = w.b[1] * D.mpp - az, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)); m = Math.min(m, Math.hypot(x - ax - dx * t, z - az - dz * t)); }
+  for (const it of D.items) m = Math.min(m, Math.hypot(x - it.x * D.mpp, z - it.y * D.mpp) + .3); return m; }
+function enterWalk() {
+  // start in the most open spot of the home, looking down its longest view
+  const p = roomPolys()[0]; let best = { x:ctl3.target.x, z:ctl3.target.z, c:-1 };
+  if (p) { const xs = p.map(q => q[0] * D.mpp), zs = p.map(q => q[1] * D.mpp), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+    for (let x = x0 + .4; x < x1; x += .25) for (let z = z0 + .4; z < z1; z += .25) { const c = clearance(x, z); if (c > best.c && !blocked(x, z)) best = { x, z, c }; } }
+  let yaw = 0, far = 0; for (let a = 0; a < 6.28; a += .26) { let d = 0; while (d < 12 && !blocked(best.x - Math.sin(a) * d, best.z - Math.cos(a) * d)) d += .2; if (d > far) { far = d; yaw = a; } }
+  Object.assign(WK, { x:best.x, z:best.z, yaw, pitch:-.08, mx:0, mz:0 }); cam3.fov = 70; cam3.updateProjectionMatrix();
+}
+let look = null;
+cv.addEventListener('pointerdown', e => { if (view !== 'walk') return; look = { x:e.clientX, y:e.clientY, id:e.pointerId }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (view !== 'walk' || !look || e.pointerId !== look.id) return; const r = cv.getBoundingClientRect(), s = 2.6 / r.width;
+  WK.yaw += (e.clientX - look.x) * s * 1.2; WK.pitch = Math.max(-1.2, Math.min(1.2, WK.pitch + (e.clientY - look.y) * s)); look.x = e.clientX; look.y = e.clientY; });
+cv.addEventListener('pointerup', () => { look = null; }); cv.addEventListener('pointercancel', () => { look = null; });
+{ const J = $('#joy'), knob = J.querySelector('i'); let jid = null;
+  const move = e => { const r = J.getBoundingClientRect(), R0 = r.width / 2, dx = e.clientX - r.left - R0, dy = e.clientY - r.top - R0, d = Math.min(1, Math.hypot(dx, dy) / (R0 * .8)), a = Math.atan2(dy, dx);
+    WK.mx = Math.cos(a) * d; WK.mz = -Math.sin(a) * d; knob.style.transform = `translate(${Math.cos(a) * d * R0 * .6}px,${Math.sin(a) * d * R0 * .6}px)`; };
+  J.addEventListener('pointerdown', e => { jid = e.pointerId; J.setPointerCapture(jid); move(e); e.stopPropagation(); });
+  J.addEventListener('pointermove', e => { if (e.pointerId === jid) move(e); });
+  const end = () => { jid = null; WK.mx = WK.mz = 0; knob.style.transform = ''; }; J.addEventListener('pointerup', end); J.addEventListener('pointercancel', end); }
+addEventListener('keydown', e => { if (view === 'walk' && !/INPUT|TEXTAREA/.test(e.target.tagName)) { WK.keys[e.code] = 1; if (e.code.startsWith('Arrow')) e.preventDefault(); } });
+addEventListener('keyup', e => { WK.keys[e.code] = 0; });
+
+function rebuild(all = true) { if (all) { buildUnder(); buildFloor(); } buildWalls(); buildCeil(); buildItems(); ui(); }
 
 /* ---------- picking ---------- */
 const ray = new T.Raycaster(), gp = new T.Plane(new T.Vector3(0, 1, 0), 0);
@@ -159,14 +219,16 @@ function nearestWall(p) {
 /* ---------- pointer ---------- */
 let down = null, drag = null;
 cv.addEventListener('pointerdown', e => {
+  if (view === 'walk') return;
   down = { x:e.clientX, y:e.clientY, t:performance.now() };
   if (tool === 'select') { const id = pickItem(e); if (id) { const it = D.items.find(i => i.id === id), p = groundPx(e); if (it && p) { drag = { it, dx: it.x - p[0], dy: it.y - p[1] }; sel = { k:'item', id }; ctlP.enabled = ctl3.enabled = false; cv.setPointerCapture(e.pointerId); ui(); helpers(); } } }
 });
 cv.addEventListener('pointermove', e => {
-  if (!drag) return; const p = groundPx(e); if (!p) return; drag.it.x = p[0] + drag.dx; drag.it.y = p[1] + drag.dy; drag.moved = 1;
+  if (!drag || view === 'walk') return; const p = groundPx(e); if (!p) return; drag.it.x = p[0] + drag.dx; drag.it.y = p[1] + drag.dy; drag.moved = 1;
   const g = cache.get(drag.it.id); if (g) g.position.set(drag.it.x * D.mpp, drag.it.el || 0, drag.it.y * D.mpp); helpers();
 });
 cv.addEventListener('pointerup', e => {
+  if (view === 'walk') return;
   if (drag) { if (drag.moved) commit(); drag = null; ctlP.enabled = view === 'plan'; ctl3.enabled = view === '3d'; return; }
   if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8 || performance.now() - down.t > 600) return;
   tap(e);
@@ -197,12 +259,16 @@ function tap(e) {
 function status(t) {
   const msg = t || (loading ? 'Downloading 3D model…' : tool === 'wall' ? (chain ? 'Tap the next corner. Tap the first corner to close the room.' : 'Tap the first corner of a wall.')
     : tool === 'scale' ? (scalePts.length < 2 ? 'Tap both ends of a wall you know the length of.' : 'Type the real length below the Set scale button.')
-    : tool === 'door' || tool === 'window' || tool === 'slide' ? 'Tap on a wall to add it.' : view === 'plan' ? 'Drag to pan, pinch to zoom. Tap an item to select it.' : 'Drag to orbit, pinch to zoom.');
+    : tool === 'door' || tool === 'window' || tool === 'slide' ? 'Tap on a wall to add it.' : view === 'walk' ? 'Drag to look around. Use the yellow pad (or W A S D) to walk.' : view === 'plan' ? 'Drag to pan, pinch to zoom. Tap an item to select it.' : 'Drag to orbit, pinch to zoom.');
   $('#status').textContent = msg;
 }
 function setTool(t) { if (chain && t !== 'wall') chain = null; tool = t; if (t !== 'select' && view !== 'plan') setView('plan'); if (t === 'scale') scalePts = []; helpers(); ui(); }
-function setView(v) { view = v; $('#vPlan').setAttribute('aria-pressed', v === 'plan'); $('#v3d').setAttribute('aria-pressed', v === '3d'); $('#cut').hidden = v !== '3d';
-  ctlP.enabled = v === 'plan'; ctl3.enabled = v === '3d'; gUnder.visible = v === 'plan'; if (v === '3d' && tool !== 'select') { tool = 'select'; chain = null; } buildWalls(); helpers(); ui(); }
+function setView(v) {
+  const was = view; view = v; $('#vPlan').setAttribute('aria-pressed', v === 'plan'); $('#v3d').setAttribute('aria-pressed', v === '3d'); $('#vWalk').setAttribute('aria-pressed', v === 'walk'); $('#cut').hidden = v !== '3d'; $('#joy').hidden = v !== 'walk';
+  ctlP.enabled = v === 'plan'; ctl3.enabled = v === '3d'; gUnder.visible = v === 'plan'; gHelp.visible = v !== 'walk'; if (v !== 'plan' && tool !== 'select') { tool = 'select'; chain = null; }
+  if (v === 'walk') { if (was !== 'walk') { WK.saved = { p:cam3.position.clone(), q:cam3.quaternion.clone() }; enterWalk(); } scene.background.set('#dfe3e6'); ground.material.color.set('#b7bdb0'); }
+  else { scene.background.set('#1b1c1f'); ground.material.color.set('#2a2b2f'); if (was === 'walk') { cam3.fov = 50; cam3.updateProjectionMatrix(); if (WK.saved) { cam3.position.copy(WK.saved.p); cam3.quaternion.copy(WK.saved.q); } ctl3.update(); } }
+  placeLamps(v === 'walk'); buildWalls(); buildCeil(); helpers(); ui(); }
 let fcat = 'All';
 function ui() {
   $$('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === tool));
@@ -281,7 +347,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'iel' && sel) { const it = D.items.find(i => i.id === sel.id); if (it) { it.el = Math.max(0, +e.target.value || 0) / 1000; commit(); buildItems(); } }
 });
 $('#q').addEventListener('input', () => { clearTimeout(listUI.t); listUI.t = setTimeout(listUI, 200); });
-$('#vPlan').addEventListener('click', () => setView('plan')); $('#v3d').addEventListener('click', () => setView('3d'));
+$('#vPlan').addEventListener('click', () => setView('plan')); $('#v3d').addEventListener('click', () => setView('3d')); $('#vWalk').addEventListener('click', () => setView('walk'));
 $('#cut').addEventListener('click', () => { cut = !cut; $('#cut').setAttribute('aria-pressed', cut); buildWalls(); });
 $('#undo').addEventListener('click', () => { if (hist.length < 2) return; hist.pop(); const img = D.img; D = JSON.parse(hist[hist.length - 1]); D.img = img; chain = null; sel = null; rebuild(); });
 
@@ -308,4 +374,4 @@ function loadSample() {
 
 /* ---------- start ---------- */
 try { const s = localStorage.getItem(KEY); if (s) { D = JSON.parse(s); commit(); frame(); rebuild(); } else loadSample(); } catch { loadSample(); }
-setView(location.hash === '#3d' ? '3d' : 'plan');
+setView(location.hash === '#3d' ? '3d' : location.hash === '#walk' ? 'walk' : 'plan');
