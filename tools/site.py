@@ -1,23 +1,23 @@
 """Stamps the shared site header and footer into every page. Run: python3 tools/site.py"""
 import re, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-LINKS = [('./', 'home', 'Home'), ('guide.html', 'guide', 'Must-know guide'), ('paint.html', 'paint', 'Paint guide'),
+LINKS = [('./', 'home', 'Home'), ('guide.html', 'guide', 'Must-know guide'),
          ('visualise.html', 'ar', 'AR visualiser'), ('plan.html', 'plan', 'Floor plan'), ('contact.html', 'contact', 'Contact')]
-PAGE = {'index.html': 'home', 'guide.html': 'guide', 'paint.html': 'paint', 'contact.html': 'contact',
+PAGE = {'index.html': 'home', 'guide.html': 'guide', 'contact.html': 'contact',
         'visualise.html': 'ar', 'ar.html': 'ar', 'photo.html': 'ar', 'plan.html': 'plan'}
 MARK = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="mark-house" d="M6 19 20 7l14 12v14H6z" fill="none" stroke-width="3" stroke-linejoin="round"/><path class="mark-tick" d="m13 22 5 5 10-11" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 def head(p):
     links = ''.join(f'<a href="{h}"{" class=\"cta\"" if k == "contact" else ""}{" aria-current=\"page\"" if k == PAGE[p] else ""}>{t}</a>' for h, k, t in LINKS)
-    return (f'<!--site-head--><a class="skip" href="#main">Skip to content</a>\n<header class="top site">\n  <a class="brand" href="./">{MARK}<div><b>I<i>.</i>Fixify</b><small>Renovation in Singapore</small></div></a>\n'
+    return (f'<!--site-head--><a class="skip" href="#main">Skip to content</a>\n<header class="top site">\n  <a class="brand" href="./">{MARK}<div><b>I<i>.</i>Fixify</b><small>Handyman · Singapore</small></div></a>\n'
             f'  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu"><span>Menu</span></button>\n'
             f'  <nav id="site-menu" class="site-nav" aria-label="Main">{links}</nav>\n</header><!--/site-head-->')
 
 FOOT = ('<!--site-foot--><footer class="foot site-foot">\n  <div class="container foot-grid">\n'
         '    <p class="foot-mark"><b>I<i>.</i>Fixify</b> Like it’s our own.</p>\n'
-        '    <nav aria-label="Guides"><h2>Guides</h2><a href="guide.html">Must-know guide</a><a href="guide.html#fixes">Home fixes</a><a href="paint.html">Paint guide</a><a href="contact.html">Contact</a></nav>\n'
+        '    <nav aria-label="Guides"><h2>Guides</h2><a href="guide.html">Must-know guide</a><a href="guide.html#fixes">Home fixes</a><a href="contact.html">Contact</a></nav>\n'
         '    <nav aria-label="Tools"><h2>Tools</h2><a href="visualise.html">AR visualiser</a><a href="plan.html">Floor plan</a><a href="photo.html">Room photo</a></nav>\n'
-        '    <p class="note">Renovation and home repairs across Singapore. HDB rules checked against <a href="https://www.hdb.gov.sg">hdb.gov.sg</a> in December 2026. Free online models by <a href="https://polyhaven.com">Poly Haven</a>, CC0.</p>\n'
+        '    <p class="note">Handyman repairs and renovation across Singapore. HDB rules checked against <a href="https://www.hdb.gov.sg">hdb.gov.sg</a> in December 2026. Free online models by <a href="https://polyhaven.com">Poly Haven</a>, CC0. Photos on <a href="https://unsplash.com">Unsplash</a> by Valentina Giarre, Julia, Kelly Sikkema, Markus Spiske, Emmanuel Ikwuegbu, Saemi Kim, Julie Molliver, 99.films, Andrew Itaga, Jakob Owens, Franco Debartolo, Sasun Bughdaryan and Lotus Design N Print.</p>\n'
         '  </div>\n</footer><!--/site-foot-->')
 
 for p in PAGE:
