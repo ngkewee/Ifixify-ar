@@ -86,7 +86,7 @@ const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersec
 /* ---------- picker UI ---------- */
 async function gridUI() {
   const q = ($('#q').value || '').toLowerCase().trim();
-  $('#cats').innerHTML = [...CATS, 'Online library'].map(c => `<button data-cat="${esc(c)}" aria-pressed=${st.cat===c}>${c === 'Online library' ? '🌐 ' : ''}${esc(c)}</button>`).join('');
+  $('#cats').innerHTML = [...CATS, 'Online library'].map(c => `<button data-cat="${esc(c)}" aria-pressed=${st.cat===c}>${esc(c)}</button>`).join('');
   $('#credit').innerHTML = st.cat === 'Online library' ? PH.CREDIT + '. A model downloads only when you pick it.' : '';
   if (st.cat === 'Online library') {
     $('#grid').innerHTML = '<p class=note>Loading the free online library…</p>';
@@ -134,7 +134,7 @@ for (const id of ['aw','ad']) $('#'+id).addEventListener('change', e => { st[id]
 const mv = $('#mv'), exporter = new GLTFExporter(), usdz = new USDZExporter(); let exT = 0, lastURL = null, ready = false, job = 0;
 function queueExport() {
   if ($('#viewAR').hidden) return;
-  ready = false; $('#viewAR').disabled = true; $('#viewAR').textContent = 'Preparing 3D…'; clearTimeout(exT); const my = ++job;
+  ready = false; arBtn(false); clearTimeout(exT); const my = ++job;
   exT = setTimeout(async () => {
     try {
       const obj = currentObject(), wall = st.tab === 'prod' && WALL.has(curC().p);
@@ -143,22 +143,23 @@ function queueExport() {
         const data = await usdz.parse(obj, { quickLookCompatible:true, maxTextureSize:1024, ar:{ anchoring:{ type:'plane' }, planeAnchoring:{ alignment: wall ? 'vertical' : 'horizontal' } } });
         if (my !== job) return;
         lastURL = URL.createObjectURL(new Blob([data], { type:'model/vnd.usdz+zip' })); ready = true;
+        // Quick Look opens from a real tap on <a rel="ar"> whose first child is an <img>; a blob URL also needs a .usdz file name
+        const a = $('#viewAR'); a.href = lastURL + '#allowsContentScaling=0'; a.download = 'ifixify-' + (st.tab === 'prod' ? curC().m : 'tiles').replace(/\W+/g, '-') + '.usdz';
       } else {
         const glb = await exporter.parseAsync(obj, { binary:true }); if (my !== job) return;
         lastURL = URL.createObjectURL(new Blob([glb], { type:'model/gltf-binary' }));
         mv.setAttribute('ar-placement', wall ? 'wall' : 'floor'); mv.src = lastURL; return; // enabled on load
       }
     } catch (err) { console.error(err); $('#support').textContent = 'Could not prepare this item for AR.'; }
-    if (ready) { $('#viewAR').disabled = false; $('#viewAR').textContent = 'View in your room'; }
+    if (ready) arBtn(true);
   }, 200);
 }
-mv.addEventListener('load', () => { ready = true; $('#viewAR').disabled = false; $('#viewAR').textContent = 'View in your room'; });
-$('#viewAR').addEventListener('click', () => {
-  if (!ready || !lastURL) return;
-  if (isIOS) { // must stay inside the tap: Safari opens Quick Look from an <a rel="ar"> with an <img> child
-    const a = document.createElement('a'); a.rel = 'ar'; a.href = lastURL + '#allowsContentScaling=0'; a.appendChild(document.createElement('img'));
-    document.body.appendChild(a); a.click(); a.remove();
-  } else mv.activateAR();
+function arBtn(on) { const a = $('#viewAR'); a.setAttribute('aria-disabled', !on); a.querySelector('span').textContent = on ? 'View in your room' : 'Preparing 3D…'; if (!on) a.removeAttribute('href'); }
+mv.addEventListener('load', () => { ready = true; $('#viewAR').href = '#ar'; arBtn(true); });
+mv.addEventListener('ar-status', e => { if (e.detail.status === 'failed') $('#support').textContent = 'AR could not start on this phone. Check that the camera is allowed for this site.'; });
+$('#viewAR').addEventListener('click', e => {
+  if (!ready || !lastURL) { e.preventDefault(); return; }
+  if (!isIOS) { e.preventDefault(); mv.activateAR(); } // iPhone: the link itself opens AR Quick Look
 });
 
 /* ---------- live AR (WebXR, Android Chrome) ---------- */
@@ -171,7 +172,7 @@ function arScene() {
   r.matrixAutoUpdate = false; r.visible = false; s.add(r); ar.reticle = r; return s;
 }
 function arLists() {
-  $('#arlist').innerHTML = (st.ph && onlineObj ? `<button data-arci="ph" aria-pressed=${ar.armed==='ph'}>🌐 ${esc(onlineObj.userData.c.n)}</button>` : '') + CAT.map(c => `<button data-arci=${c.i} aria-pressed=${c.i===ar.armed}>${esc(c.b)} ${esc(c.m)}</button>`).join('');
+  $('#arlist').innerHTML = (st.ph && onlineObj ? `<button data-arci="ph" aria-pressed=${ar.armed==='ph'}>${esc(onlineObj.userData.c.n)}</button>` : '') + CAT.map(c => `<button data-arci=${c.i} aria-pressed=${c.i===ar.armed}>${esc(c.b)} ${esc(c.m)}</button>`).join('');
   $('#artiles').innerHTML = MATS.map(m => `<button data-armat=${m.id} aria-pressed=${st.tile.mat===m.id}><span class=sw style="background:${m.c}"></span> ${m.n}</button>`).join('');
   $('#arsizes').innerHTML = SIZES.map(z => `<button data-arsize=${z.join('x')} aria-pressed=${st.tile.size.join()===z.join()}>${z[0]}×${z[1]}</button>`).join('');
   const sel = $(`#arlist [data-arci="${ar.armed}"]`); if (sel) sel.scrollIntoView({ inline:'center', block:'nearest' });

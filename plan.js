@@ -295,7 +295,7 @@ function ui() {
     <div class=btnrow><button data-rot=-15>⟲ 15°</button><button data-rot=15>⟳ 15°</button><button data-rot=90>Turn 90°</button><button data-a=dup>Duplicate</button><button data-a=delsel>Remove</button></div>
     <label class=f style="margin-top:8px">Height above floor (mm)<input type=number id=iel inputmode=numeric value="${Math.round((it.el || 0) * 1000)}"></label>
     ${it.k === 'ph' ? `<div class=btnrow><button data-a=dlitem>Download 3D file</button><a class=btn href="${PH.pageURL(it.phid)}" target=_blank rel=noopener>View on Poly Haven</a></div>` : ''}</div>` : '';
-  $('#cats').innerHTML = [...CATS, 'Online library'].map(x => `<button data-fcat="${esc(x)}" aria-pressed=${fcat===x}>${x === 'Online library' ? '🌐 ' : ''}${esc(x)}</button>`).join('');
+  $('#cats').innerHTML = [...CATS, 'Online library'].map(x => `<button data-fcat="${esc(x)}" aria-pressed=${fcat===x}>${esc(x)}</button>`).join('');
   status();
 }
 async function listUI() {

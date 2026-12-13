@@ -160,3 +160,5 @@ label.f { display: grid; gap: var(--space-2xs); font-size: var(--text-sm); color
 .brand b i, .foot-mark b i { color: var(--color-mark); font-style: normal; }
 .sw-none { background: repeating-linear-gradient(45deg, var(--color-muted) 0 4px, var(--color-ink-2) 4px 8px); }
 .modal .btnrow { justify-content: center; }
+a.btn[aria-disabled=true] { pointer-events: none; background: var(--color-paper-2); color: var(--color-muted); border-color: var(--color-rule); }
+#viewAR img { position: absolute; width: 1px; height: 1px; opacity: 0; }
