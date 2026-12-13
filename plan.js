@@ -17,7 +17,8 @@ let uid = 1; const nid = () => 'i' + Date.now().toString(36) + (uid++);
 const blank = () => ({ img:null, imgW:1000, imgH:800, mpp:.01, walls:[], rooms:[], items:[], wallH:2.6, wallCol:'#f4f2ee', thick:.15,
   floor:{ mat:'calacatta', size:[600,1200], grout:2, gc:'#b9b7b2', layout:'straight', rot:false } });
 let D = blank(), tool = 'select', view = 'plan', cut = false, chain = null, scalePts = [], sel = null;
-const hist = []; function commit() { const j = JSON.stringify({ ...D, img:null }); if (hist[hist.length-1] !== j) { hist.push(j); if (hist.length > 60) hist.shift(); } }
+const hist = [], redo = []; function commit() { const j = JSON.stringify({ ...D, img:null }); if (hist[hist.length-1] !== j) { hist.push(j); redo.length = 0; if (hist.length > 60) hist.shift(); tableReset(); } }
+function tableReset() { const a = document.getElementById('tableAR'); if (!a?.dataset.url) return; URL.revokeObjectURL(a.dataset.url); a.dataset.url = ''; a.removeAttribute('download'); a.href = '#ar'; a.querySelector('span').textContent = 'See the model on your table'; }
 
 /* ---------- three.js setup ---------- */
 const cv = $('#cv'), stage = $('#stage');
@@ -33,7 +34,7 @@ const camP = new T.OrthographicCamera(-5, 5, 5, -5, .1, 200); camP.up.set(0, 0, 
 const cam3 = new T.PerspectiveCamera(50, 1, .05, 300);
 const ctlP = new MapControls(camP, cv); ctlP.enableRotate = false; ctlP.screenSpacePanning = false; ctlP.enableDamping = false;
 const ctl3 = new OrbitControls(cam3, cv); ctl3.maxPolarAngle = Math.PI * .48; ctl3.enableDamping = true; ctl3.enabled = false;
-const cam = () => view === 'plan' ? camP : cam3;
+const cam = () => view === 'plan' ? camP : cam3, orbit = () => view === '3d' || view === 'edit';
 
 function size() {
   const r = stage.getBoundingClientRect(); R.setSize(r.width, r.height, false);
@@ -51,7 +52,7 @@ function frame() {
 }
 new ResizeObserver(size).observe(stage);
 let lastT = performance.now(), pt = null, ptRun = null;
-R.setAnimationLoop(t => { if (ptRun) return ptStep(); const dt = Math.min(.05, (t - lastT) / 1000); lastT = t; if (view === '3d') ctl3.update(); if (view === 'walk') walkStep(dt); R.render(scene, cam()); });
+R.setAnimationLoop(t => { if (ptRun) return ptStep(); const dt = Math.min(.05, (t - lastT) / 1000); lastT = t; if (orbit()) ctl3.update(); if (view === 'walk') walkStep(dt); R.render(scene, cam()); if (view === 'edit') edDraw(); });
 
 /* ---------- builders ---------- */
 const w3 = p => new T.Vector3(p[0] * D.mpp, 0, p[1] * D.mpp);
@@ -87,7 +88,7 @@ const glassMat = new T.MeshPhysicalMaterial({ color:0xcfe3ee, roughness:.05, tra
 const frameMat = new T.MeshStandardMaterial({ color:0x2b2c2f, roughness:.4, metalness:.6 });
 const doorMat = new T.MeshPhysicalMaterial({ color:0xc9a67b, roughness:.55, clearcoat:.2 });
 function buildWalls() {
-  clear(gWalls); const H = cut && view === '3d' ? 1.0 : D.wallH, m = wallMat();
+  clear(gWalls); const H = (cut && view === '3d') || view === 'edit' ? 1.0 : D.wallH, m = wallMat();
   D.walls.forEach((w, wi) => {
     const A = w3(w.a), B = w3(w.b), L = A.distanceTo(B); if (L < .05) return;
     const u = B.clone().sub(A).normalize(), ang = Math.atan2(-u.z, u.x), t = w.t || D.thick;
@@ -122,8 +123,10 @@ async function buildItems() {
     let g; try { g = await itemObj(it); } catch (e) { status('Could not download that model: ' + e.message); D.items = D.items.filter(x => x !== it); continue; }
     if (!g.parent) gItems.add(g);
     g.position.set(it.x * D.mpp, it.el || 0, it.y * D.mpp); g.rotation.y = (it.rot || 0) * Math.PI / 180;
+    const c = g.userData.c; g.userData.s0 ||= g.scale.clone();
+    g.scale.copy(g.userData.s0); if (it.sz && c) g.scale.multiply(new T.Vector3(it.sz[0] / c.w, it.sz[2] / c.h, it.sz[1] / c.d));
   }
-  helpers();
+  helpers(); edMeasure();
 }
 function helpers() {
   clear(gHelp); const Y = .06, mk = (p, col = 0xFFC72C, r = .09) => { const c = new T.Mesh(new T.CircleGeometry(r, 24).rotateX(-Math.PI/2), new T.MeshBasicMaterial({ color:col, depthTest:false })); c.position.copy(w3(p)); c.position.y = Y; c.renderOrder = 9; gHelp.add(c); };
@@ -234,7 +237,7 @@ cv.addEventListener('pointermove', e => {
 });
 cv.addEventListener('pointerup', e => {
   if (view === 'walk') return;
-  if (drag) { if (drag.moved) commit(); drag = null; ctlP.enabled = view === 'plan'; ctl3.enabled = view === '3d'; return; }
+  if (drag) { if (drag.moved) commit(); drag = null; ctlP.enabled = view === 'plan'; ctl3.enabled = orbit(); edMeasure(); ui(); return; }
   if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8 || performance.now() - down.t > 600) return;
   tap(e);
 });
@@ -264,15 +267,16 @@ function tap(e) {
 function status(t) {
   const msg = t || (loading ? 'Downloading 3D model…' : tool === 'wall' ? (chain ? 'Tap the next corner. Tap the first corner to close the room.' : 'Tap the first corner of a wall.')
     : tool === 'scale' ? (scalePts.length < 2 ? 'Tap both ends of a wall you know the length of.' : 'Type the real length below the Set scale button.')
-    : tool === 'door' || tool === 'window' || tool === 'slide' ? 'Tap on a wall to add it.' : view === 'walk' ? 'Drag to look around. Use the round pad (or W A S D) to walk.' : view === 'plan' ? 'Drag to pan, pinch to zoom. Tap an item to select it.' : 'Drag to orbit, pinch to zoom.');
+    : tool === 'door' || tool === 'window' || tool === 'slide' ? 'Tap on a wall to add it.' : view === 'edit' ? 'Tap a piece or its name to edit it. Drag a piece to move it, drag the floor to turn the view.' : view === 'walk' ? 'Drag to look around. Use the round pad (or W A S D) to walk.' : view === 'plan' ? 'Drag to pan, pinch to zoom. Tap an item to select it.' : 'Drag to orbit, pinch to zoom.');
   $('#status').textContent = msg;
 }
 function setTool(t) { if (chain && t !== 'wall') chain = null; tool = t; if (t !== 'select' && view !== 'plan') setView('plan'); if (t === 'scale') scalePts = []; helpers(); ui(); }
 function setView(v) {
-  const was = view; view = v; $('#vPlan').setAttribute('aria-pressed', v === 'plan'); $('#v3d').setAttribute('aria-pressed', v === '3d'); $('#vWalk').setAttribute('aria-pressed', v === 'walk'); $('#cut').hidden = v !== '3d'; $('#hd').hidden = v === 'plan'; $('#joy').hidden = v !== 'walk';
-  ctlP.enabled = v === 'plan'; ctl3.enabled = v === '3d'; gUnder.visible = v === 'plan'; gHelp.visible = v !== 'walk'; if (v !== 'plan' && tool !== 'select') { tool = 'select'; chain = null; }
+  const was = view; view = v; $('#vPlan').setAttribute('aria-pressed', v === 'plan'); $('#v3d').setAttribute('aria-pressed', v === '3d'); $('#vWalk').setAttribute('aria-pressed', v === 'walk'); $('#vEdit').setAttribute('aria-pressed', v === 'edit'); $('#ed').hidden = v !== 'edit'; document.body.classList.toggle('editing', v === 'edit'); if (v !== 'edit') document.body.classList.remove('edmax'); $('#cut').hidden = v !== '3d'; $('#hd').hidden = v === 'plan'; $('#joy').hidden = v !== 'walk';
+  ctlP.enabled = v === 'plan'; ctl3.enabled = v === '3d' || v === 'edit'; ctl3.minPolarAngle = v === 'edit' ? .35 : 0; ctl3.maxPolarAngle = v === 'edit' ? 1.15 : Math.PI * .48; gUnder.visible = v === 'plan'; gHelp.visible = v !== 'walk'; if (v !== 'plan' && tool !== 'select') { tool = 'select'; chain = null; }
   if (v === 'walk') { if (was !== 'walk') { WK.saved = { p:cam3.position.clone(), q:cam3.quaternion.clone() }; enterWalk(); } scene.background.set('#dfe3e6'); ground.material.color.set('#b7bdb0'); }
   else { scene.background.set('#f1ede6'); ground.material.color.set('#e6e0d6'); if (was === 'walk') { cam3.fov = 50; cam3.updateProjectionMatrix(); if (WK.saved) { cam3.position.copy(WK.saved.p); cam3.quaternion.copy(WK.saved.q); } ctl3.update(); } }
+  if (v === 'edit' && was !== 'edit') edCamera(); edGrid();
   placeLamps(v === 'walk'); buildWalls(); buildCeil(); helpers(); ui(); }
 let fcat = 'All';
 function ui() {
@@ -296,6 +300,7 @@ function ui() {
     <label class=f style="margin-top:8px">Height above floor (mm)<input type=number id=iel inputmode=numeric value="${Math.round((it.el || 0) * 1000)}"></label>
     ${it.k === 'ph' ? `<div class=btnrow><button data-a=dlitem>Download 3D file</button><a class=btn href="${PH.pageURL(it.phid)}" target=_blank rel=noopener>View on Poly Haven</a></div>` : ''}</div>` : '';
   $('#cats').innerHTML = [...CATS, 'Online library'].map(x => `<button data-fcat="${esc(x)}" aria-pressed=${fcat===x}>${esc(x)}</button>`).join('');
+  if (view === 'edit') edBar();
   status();
 }
 async function listUI() {
@@ -355,7 +360,123 @@ document.addEventListener('change', e => {
 $('#q').addEventListener('input', () => { clearTimeout(listUI.t); listUI.t = setTimeout(listUI, 200); });
 $('#vPlan').addEventListener('click', () => setView('plan')); $('#v3d').addEventListener('click', () => setView('3d')); $('#vWalk').addEventListener('click', () => setView('walk'));
 $('#cut').addEventListener('click', () => { cut = !cut; $('#cut').setAttribute('aria-pressed', cut); buildWalls(); });
-$('#undo').addEventListener('click', () => { if (hist.length < 2) return; hist.pop(); const img = D.img; D = JSON.parse(hist[hist.length - 1]); D.img = img; chain = null; sel = null; rebuild(); });
+function restore(j) { const img = D.img; D = JSON.parse(j); D.img = img; chain = null; sel = null; rebuild(); }
+function undo() { if (hist.length < 2) return; redo.push(hist.pop()); restore(hist[hist.length - 1]); }
+function redoStep() { if (!redo.length) return; const j = redo.pop(); hist.push(j); restore(j); }
+$('#undo').addEventListener('click', undo);
+
+/* ---------- edit mode: tilted floor, metre rulers, name tags pinned to each piece ---------- */
+const gGrid = new T.Group(); scene.add(gGrid);
+let edBox = null; // floor bounds in metres
+function edMeasure() {
+  const pts = roomPolys().flat().concat(D.walls.flatMap(w => [w.a, w.b])).concat(D.items.map(i => [i.x, i.y]));
+  if (!pts.length) { const W = D.imgW * D.mpp, H = D.imgH * D.mpp; edBox = { x0:0, x1:W, z0:0, z1:H }; return; }
+  const xs = pts.map(p => p[0] * D.mpp), zs = pts.map(p => p[1] * D.mpp);
+  edBox = { x0:Math.floor(Math.min(...xs)), x1:Math.ceil(Math.max(...xs)), z0:Math.floor(Math.min(...zs)), z1:Math.ceil(Math.max(...zs)) };
+}
+function edGrid() {
+  clear(gGrid); if (view !== 'edit') return; edMeasure();
+  const b = edBox, w = b.x1 - b.x0, d = b.z1 - b.z0, pts = [];
+  for (let x = b.x0; x <= b.x1 + 1e-6; x += .5) pts.push(new T.Vector3(x, .012, b.z0), new T.Vector3(x, .012, b.z1));
+  for (let z = b.z0; z <= b.z1 + 1e-6; z += .5) pts.push(new T.Vector3(b.x0, .012, z), new T.Vector3(b.x1, .012, z));
+  const l = new T.LineSegments(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color:0x3b2f25, transparent:true, opacity:.22, depthWrite:false })); l.renderOrder = 3; gGrid.add(l);
+}
+function edCamera() {
+  edMeasure(); const b = edBox, c = new T.Vector3((b.x0 + b.x1) / 2, 0, (b.z0 + b.z1) / 2), d = Math.max(b.x1 - b.x0, b.z1 - b.z0);
+  ctl3.target.copy(c); cam3.position.set(c.x, d * .95, c.z + d * .85); ctl3.update();
+}
+const v3 = new T.Vector3();
+function scr(x, y, z) { v3.set(x, y, z).project(cam3); const r = cv.getBoundingClientRect(); return v3.z > 1 ? null : [(v3.x + 1) / 2 * r.width, (1 - v3.y) / 2 * r.height]; }
+function edDraw() {
+  if (!edBox) edMeasure();
+  // rulers every metre along the front edge and both sides
+  const b = edBox, step = Math.max(b.x1 - b.x0, b.z1 - b.z0) > 14 ? 2 : 1, rule = [];
+  for (let x = b.x0; x <= b.x1 + 1e-6; x += step) { const p = scr(x, 0, b.z1); if (p) rule.push(`<span style="transform:translate(${p[0]}px,${p[1] + 14}px)">${x - b.x0} m</span>`); }
+  for (let z = b.z0 + step; z <= b.z1 + 1e-6; z += step) for (const x of [b.x0, b.x1]) { const p = scr(x, 0, z); if (p) rule.push(`<span style="transform:translate(${p[0] + (x === b.x0 ? -26 : 26)}px,${p[1]}px)">${b.z1 - z} m</span>`); }
+  $('#edRule').innerHTML = rule.join('');
+  // name tags, nudged up where they would overlap, each tied to its piece by a leader line
+  const tags = [], placed = [], lines = [], W = cv.clientWidth, narrow = W < 600, top = $('.tools').offsetHeight + 40;
+  for (const it of D.items) {
+    const g = cache.get(it.id); if (!g) continue; const c = g.userData.c, h = (it.el || 0) + (it.sz ? it.sz[2] : c.h) / 1000;
+    const a = scr(g.position.x, h, g.position.z); if (!a) continue;
+    // phones drop the maker name (the bar shows the full name once picked)
+    let name = narrow ? it.name.replace(/^\S+\s+/, '') : it.name; const max = narrow ? 16 : 22;
+    if (name.length > max) name = name.slice(0, max - 1) + '…'; const w = name.length * 7 + 24, x = Math.min(Math.max(a[0], w / 2 + 6), W - w / 2 - ($(".edside").offsetWidth + 16));
+    let y = a[1] - 44, hit = true;
+    while (hit) { hit = false; for (const q of placed) if (Math.abs(q.x - x) < (q.w + w) / 2 + 4 && Math.abs(q.y - y) < 34) { y = q.y - 36; hit = true; } }
+    const on = sel && sel.id === it.id;
+    if (y < top && !on) { lines.push(`<circle cx="${a[0]}" cy="${a[1]}" r="3"/>`); continue; } // no room above: keep the dot, the piece itself stays tappable
+    placed.push({ x, y, w });
+    tags.push(`<button class="tag" data-tag="${it.id}" aria-pressed="${!!on}" style="transform:translate(${x}px,${y}px) translate(-50%,-100%)">${esc(name)}</button>`);
+    lines.push(`<line x1="${x}" y1="${y}" x2="${a[0]}" y2="${a[1]}"/><circle cx="${a[0]}" cy="${a[1]}" r="3"/>`);
+  }
+  const html = tags.join(''); if (html !== edDraw.last) { $('#edLabels').innerHTML = html; edDraw.last = html; }
+  $('#edLines').innerHTML = lines.join('');
+}
+function edBar() {
+  const it = sel && sel.k === 'item' && D.items.find(i => i.id === sel.id), g = it && cache.get(it.id), c = g && g.userData.c;
+  $('#edBar').hidden = !it; $('#edAdd').hidden = !!it; if (!it) { $('#edSize').hidden = true; return; }
+  const sz = it.sz || [c.w, c.d, c.h];
+  $('#edName').textContent = it.name; $('#edDims').textContent = `${sz[0]} × ${sz[1]} mm`; $('#edRot').textContent = `${Math.round(it.rot || 0)}°`;
+  if ($('#edSize').hidden) { $('#edW').value = sz[0]; $('#edD').value = sz[1]; $('#edH').value = sz[2]; }
+  edArPrep(it, g);
+}
+function edFrame() { const it = D.items.find(i => i.id === sel?.id), g = it && cache.get(it.id); if (!g) return;
+  const b = new T.Box3().setFromObject(g), c = b.getCenter(new T.Vector3()), r = Math.max(1.2, b.getSize(new T.Vector3()).length() * 1.6);
+  ctl3.target.copy(c); cam3.position.set(c.x, c.y + r * .8, c.z + r); ctl3.update(); }
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tag],[data-ed]'); if (!t) return;
+  if (t.dataset.tag) { sel = { k:'item', id:t.dataset.tag }; helpers(); ui(); return; }
+  const it = D.items.find(i => i.id === sel?.id);
+  switch (t.dataset.ed) {
+    case 'undo': undo(); break; case 'redo': redoStep(); break;
+    case 'view': edCamera(); break;
+    case 'help': $('#edHelp').hidden = !$('#edHelp').hidden; break;
+    case 'full': document.body.classList.toggle('edmax'); t.setAttribute('aria-pressed', document.body.classList.contains('edmax')); setTimeout(size, 50); break;
+    case 'add': document.body.classList.remove('edmax'); $('[data-tab=furn]').click(); $('.panel').scrollIntoView({ behavior:'smooth' }); break;
+    case 'resize': $('#edSize').hidden = !$('#edSize').hidden; break;
+    case 'left': case 'right': if (it) { it.rot = ((it.rot || 0) + (t.dataset.ed === 'left' ? -15 : 15) + 360) % 360; commit(); buildItems().then(ui); } break;
+    case 'frame': edFrame(); break;
+    case 'reset': if (it) { it.rot = 0; delete it.sz; commit(); $('#edSize').hidden = true; buildItems().then(ui); } break;
+    case 'remove': if (it) { D.items = D.items.filter(i => i !== it); sel = null; commit(); rebuild(); } break;
+    case 'close': sel = null; helpers(); ui(); break;
+  }
+});
+$('#edSize').addEventListener('change', () => { const it = D.items.find(i => i.id === sel?.id); if (!it) return;
+  const v = ['#edW', '#edD', '#edH'].map(q => Math.max(50, Math.min(20000, Math.round(+$(q).value || 0)))); it.sz = v; commit(); buildItems().then(ui); });
+addEventListener('keydown', e => { if (view !== 'edit' || /INPUT/.test(e.target.tagName)) return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redoStep() : undo(); }
+  if (e.key === 'Escape') { sel = null; document.body.classList.remove('edmax'); helpers(); ui(); } });
+$('#vEdit').addEventListener('click', () => setView('edit'));
+$('#tableAR').addEventListener('click', e => { const a = e.currentTarget; if (a.dataset.url && a.getAttribute('aria-disabled') === 'false') return; e.preventDefault();
+  if (!isIOS) { status('The table-top model opens on iPhone. On other phones, download the 3D file and open it.'); return; } tabletopAR(); });
+$('#edAR').addEventListener('click', e => { if (e.currentTarget.getAttribute('aria-disabled') !== 'false') e.preventDefault(); });
+
+/* ---------- AR from the plan: the chosen piece at real size, or the whole design as a table-top model (iPhone Quick Look) ---------- */
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let usdzX = null, arJob = 0;
+async function usdzURL(obj, wall) {
+  if (!usdzX) usdzX = new (await import('three/addons/exporters/USDZExporter.js')).USDZExporter();
+  const data = await usdzX.parse(obj, { quickLookCompatible:true, maxTextureSize:1024, ar:{ anchoring:{ type:'plane' }, planeAnchoring:{ alignment: wall ? 'vertical' : 'horizontal' } } });
+  return URL.createObjectURL(new Blob([data], { type:'model/vnd.usdz+zip' }));
+}
+function arLink(a, url, name, fixed) { if (a.dataset.url) URL.revokeObjectURL(a.dataset.url); a.dataset.url = url; a.href = url + (fixed ? '#allowsContentScaling=0' : ''); a.download = name; a.setAttribute('aria-disabled', 'false'); }
+function edArPrep(it, g) {
+  const a = $('#edAR');
+  // Android and others: live camera AR lives in Camera mode, so hand the catalogue piece over there
+  if (!isIOS) { const c = it.k === 'cat' && CAT[it.ci]; a.hidden = !c; if (c) { a.href = 'ar.html?item=' + encodeURIComponent(c.m); a.removeAttribute('rel'); a.removeAttribute('download'); a.setAttribute('aria-disabled', 'false'); } return; }
+  a.hidden = false; if (a.dataset.for === it.id + JSON.stringify(it.sz)) return;
+  a.dataset.for = it.id + JSON.stringify(it.sz); a.setAttribute('aria-disabled', 'true'); const my = ++arJob;
+  setTimeout(async () => { try { const o = g.clone(true); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); const url = await usdzURL(o, (it.el || 0) > .3);
+    if (my === arJob) arLink(a, url, 'ifixify-' + it.name.replace(/\W+/g, '-') + '.usdz', true); else URL.revokeObjectURL(url); } catch (e) { console.error(e); } }, 250);
+}
+async function tabletopAR() {
+  const a = $('#tableAR'); a.setAttribute('aria-disabled', 'true'); a.querySelector('span').textContent = 'Preparing…';
+  const g = new T.Group(); for (const x of [gFloor, gWalls, gItems]) g.add(x.clone(true)); edMeasure();
+  const b = edBox; g.position.set(-(b.x0 + b.x1) / 2 / 25, 0, -(b.z0 + b.z1) / 2 / 25); g.scale.setScalar(1 / 25); const w = new T.Group(); w.add(g);
+  try { arLink(a, await usdzURL(w, false), 'ifixify-design-model.usdz', false); a.querySelector('span').textContent = 'Ready: tap to open in AR'; }
+  catch (e) { a.querySelector('span').textContent = 'Could not make the AR model'; }
+}
 
 /* ---------- HD render: path-traced light, shadows and reflections, on the phone ---------- */
 const HD_SAMPLES = matchMedia('(pointer: coarse)').matches ? 120 : 300;
@@ -370,7 +491,7 @@ async function hdRender() {
     const sky = new GradientEquirectTexture(); sky.topColor.set(0xfdf6ea); sky.bottomColor.set(0xd9d2c6); sky.update();
     ptRun = { env:scene.environment, bg:scene.background, sky, help:gHelp.visible, under:gUnder.visible };
     scene.environment = sky; gHelp.visible = gUnder.visible = false;
-    if (view === '3d') ctl3.update();
+    if (orbit()) ctl3.update();
     pt.setScene(scene, cam3);
   } catch (e) { ptRun = null; $('#hd').textContent = 'HD render'; status('HD render could not start on this device: ' + e.message); }
 }
@@ -420,4 +541,4 @@ function loadSample() {
 
 /* ---------- start ---------- */
 try { const s = localStorage.getItem(KEY); if (s) { D = JSON.parse(s); commit(); frame(); rebuild(); } else loadSample(); } catch { loadSample(); }
-setView(location.hash === '#3d' ? '3d' : location.hash.startsWith('#walk') ? 'walk' : 'plan');
+setView(location.hash === '#3d' ? '3d' : location.hash.startsWith('#walk') ? 'walk' : location.hash === '#edit' ? 'edit' : 'plan');
