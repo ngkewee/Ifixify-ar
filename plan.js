@@ -24,10 +24,10 @@ const cv = $('#cv'), stage = $('#stage');
 const R = new T.WebGLRenderer({ canvas:cv, antialias:true, preserveDrawingBuffer:true });
 R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = .9;
 R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
-const scene = new T.Scene(); scene.background = new T.Color('#eeece7'); scene.environment = new T.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture;
+const scene = new T.Scene(); scene.background = new T.Color('#f1ede6'); scene.environment = new T.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture;
 scene.add(new T.HemisphereLight(0xffffff, 0x8a7f70, .8));
 const sun = new T.DirectionalLight(0xfff3e2, 2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0004; sun.shadow.radius = 4; scene.add(sun, sun.target);
-const ground = new T.Mesh(new T.PlaneGeometry(200, 200), new T.MeshStandardMaterial({ color:'#e2dfd8', roughness:1 })); ground.rotation.x = -Math.PI/2; ground.position.y = -.01; ground.receiveShadow = true; scene.add(ground);
+const ground = new T.Mesh(new T.PlaneGeometry(200, 200), new T.MeshStandardMaterial({ color:'#e6e0d6', roughness:1 })); ground.rotation.x = -Math.PI/2; ground.position.y = -.01; ground.receiveShadow = true; scene.add(ground);
 const gUnder = new T.Group(), gFloor = new T.Group(), gWalls = new T.Group(), gItems = new T.Group(), gHelp = new T.Group(); scene.add(gUnder, gFloor, gWalls, gItems, gHelp);
 const camP = new T.OrthographicCamera(-5, 5, 5, -5, .1, 200); camP.up.set(0, 0, -1);
 const cam3 = new T.PerspectiveCamera(50, 1, .05, 300);
@@ -50,8 +50,8 @@ function frame() {
   size();
 }
 new ResizeObserver(size).observe(stage);
-let lastT = performance.now();
-R.setAnimationLoop(t => { const dt = Math.min(.05, (t - lastT) / 1000); lastT = t; if (view === '3d') ctl3.update(); if (view === 'walk') walkStep(dt); R.render(scene, cam()); });
+let lastT = performance.now(), pt = null, ptRun = null;
+R.setAnimationLoop(t => { if (ptRun) return ptStep(); const dt = Math.min(.05, (t - lastT) / 1000); lastT = t; if (view === '3d') ctl3.update(); if (view === 'walk') walkStep(dt); R.render(scene, cam()); });
 
 /* ---------- builders ---------- */
 const w3 = p => new T.Vector3(p[0] * D.mpp, 0, p[1] * D.mpp);
@@ -264,15 +264,15 @@ function tap(e) {
 function status(t) {
   const msg = t || (loading ? 'Downloading 3D model…' : tool === 'wall' ? (chain ? 'Tap the next corner. Tap the first corner to close the room.' : 'Tap the first corner of a wall.')
     : tool === 'scale' ? (scalePts.length < 2 ? 'Tap both ends of a wall you know the length of.' : 'Type the real length below the Set scale button.')
-    : tool === 'door' || tool === 'window' || tool === 'slide' ? 'Tap on a wall to add it.' : view === 'walk' ? 'Drag to look around. Use the yellow pad (or W A S D) to walk.' : view === 'plan' ? 'Drag to pan, pinch to zoom. Tap an item to select it.' : 'Drag to orbit, pinch to zoom.');
+    : tool === 'door' || tool === 'window' || tool === 'slide' ? 'Tap on a wall to add it.' : view === 'walk' ? 'Drag to look around. Use the round pad (or W A S D) to walk.' : view === 'plan' ? 'Drag to pan, pinch to zoom. Tap an item to select it.' : 'Drag to orbit, pinch to zoom.');
   $('#status').textContent = msg;
 }
 function setTool(t) { if (chain && t !== 'wall') chain = null; tool = t; if (t !== 'select' && view !== 'plan') setView('plan'); if (t === 'scale') scalePts = []; helpers(); ui(); }
 function setView(v) {
-  const was = view; view = v; $('#vPlan').setAttribute('aria-pressed', v === 'plan'); $('#v3d').setAttribute('aria-pressed', v === '3d'); $('#vWalk').setAttribute('aria-pressed', v === 'walk'); $('#cut').hidden = v !== '3d'; $('#joy').hidden = v !== 'walk';
+  const was = view; view = v; $('#vPlan').setAttribute('aria-pressed', v === 'plan'); $('#v3d').setAttribute('aria-pressed', v === '3d'); $('#vWalk').setAttribute('aria-pressed', v === 'walk'); $('#cut').hidden = v !== '3d'; $('#hd').hidden = v === 'plan'; $('#joy').hidden = v !== 'walk';
   ctlP.enabled = v === 'plan'; ctl3.enabled = v === '3d'; gUnder.visible = v === 'plan'; gHelp.visible = v !== 'walk'; if (v !== 'plan' && tool !== 'select') { tool = 'select'; chain = null; }
   if (v === 'walk') { if (was !== 'walk') { WK.saved = { p:cam3.position.clone(), q:cam3.quaternion.clone() }; enterWalk(); } scene.background.set('#dfe3e6'); ground.material.color.set('#b7bdb0'); }
-  else { scene.background.set('#eeece7'); ground.material.color.set('#e2dfd8'); if (was === 'walk') { cam3.fov = 50; cam3.updateProjectionMatrix(); if (WK.saved) { cam3.position.copy(WK.saved.p); cam3.quaternion.copy(WK.saved.q); } ctl3.update(); } }
+  else { scene.background.set('#f1ede6'); ground.material.color.set('#e6e0d6'); if (was === 'walk') { cam3.fov = 50; cam3.updateProjectionMatrix(); if (WK.saved) { cam3.position.copy(WK.saved.p); cam3.quaternion.copy(WK.saved.q); } ctl3.update(); } }
   placeLamps(v === 'walk'); buildWalls(); buildCeil(); helpers(); ui(); }
 let fcat = 'All';
 function ui() {
@@ -339,8 +339,9 @@ document.addEventListener('click', async e => {
     case 'save': try { localStorage.setItem(KEY, JSON.stringify(D)); status('Saved on this phone.'); } catch { status('Could not save: the plan picture may be too large.'); } break;
     case 'load': { const s = localStorage.getItem(KEY); if (!s) { status('No saved design yet.'); break; } D = JSON.parse(s); cache.clear(); clear(gItems); hist.length = 0; commit(); frame(); rebuild(); break; }
     case 'new': D = blank(); cache.clear(); clear(gItems); hist.length = 0; commit(); frame(); rebuild(); break;
-    case 'shot': { R.render(scene, cam()); const url = cv.toDataURL('image/jpeg', .92); $('#mimg').src = url; $('#modal').classList.add('on'); break; }
+    case 'shot': { R.render(scene, cam()); const url = cv.toDataURL('image/jpeg', .92); $('#mimg').src = url; shotFile = null; cv.toBlob(b => { shotFile = new File([b], 'ifixify-design.jpg', { type:'image/jpeg' }); }, 'image/jpeg', .92); $('#modal').classList.add('on'); break; }
     case 'glb': { const g = new T.Group(); for (const x of [gFloor, gWalls, gItems]) g.add(x.clone(true)); await glb(g, 'ifixify-design.glb'); break; }
+    case 'share': case 'dlshot': await shareShot(d.a === 'share', 'ifixify-design.jpg'); break;
     case 'close': $('#modal').classList.remove('on'); break;
   }
 });
@@ -355,6 +356,46 @@ $('#q').addEventListener('input', () => { clearTimeout(listUI.t); listUI.t = set
 $('#vPlan').addEventListener('click', () => setView('plan')); $('#v3d').addEventListener('click', () => setView('3d')); $('#vWalk').addEventListener('click', () => setView('walk'));
 $('#cut').addEventListener('click', () => { cut = !cut; $('#cut').setAttribute('aria-pressed', cut); buildWalls(); });
 $('#undo').addEventListener('click', () => { if (hist.length < 2) return; hist.pop(); const img = D.img; D = JSON.parse(hist[hist.length - 1]); D.img = img; chain = null; sel = null; rebuild(); });
+
+/* ---------- HD render: path-traced light, shadows and reflections, on the phone ---------- */
+const HD_SAMPLES = matchMedia('(pointer: coarse)').matches ? 120 : 300;
+async function hdRender() {
+  if (ptRun) { ptStop(false); return; }
+  $('#hd').textContent = 'Stop'; status('Preparing the HD render…');
+  try {
+    const { WebGLPathTracer, GradientEquirectTexture } = await import('three-gpu-pathtracer');
+    // three r160 scenes have no rotations yet; the path tracer reads them, also on its own empty scene
+    T.Scene.prototype.backgroundRotation ??= new T.Euler(); T.Scene.prototype.environmentRotation ??= new T.Euler();
+    if (!pt) { pt = new WebGLPathTracer(R); pt.tiles.set(2, 2); pt.bounces = 5; pt.minSamples = 1; pt.renderDelay = 0; pt.fadeDuration = 0; }
+    const sky = new GradientEquirectTexture(); sky.topColor.set(0xfdf6ea); sky.bottomColor.set(0xd9d2c6); sky.update();
+    ptRun = { env:scene.environment, bg:scene.background, sky, help:gHelp.visible, under:gUnder.visible };
+    scene.environment = sky; gHelp.visible = gUnder.visible = false;
+    if (view === '3d') ctl3.update();
+    pt.setScene(scene, cam3);
+  } catch (e) { ptRun = null; $('#hd').textContent = 'HD render'; status('HD render could not start on this device: ' + e.message); }
+}
+function ptStep() {
+  pt.renderSample();
+  const n = Math.floor(pt.samples), pc = Math.min(100, Math.round(n / HD_SAMPLES * 100));
+  status(`Tracing real light… ${pc}%. Keep the phone still.`);
+  if (n >= HD_SAMPLES) ptStop(true);
+}
+function ptStop(done) {
+  const r = ptRun; ptRun = null; $('#hd').textContent = 'HD render';
+  if (done) { $('#mimg').src = cv.toDataURL('image/jpeg', .94); shotFile = null; cv.toBlob(b => { shotFile = new File([b], 'ifixify-hd-render.jpg', { type:'image/jpeg' }); }, 'image/jpeg', .94); $('#modal').classList.add('on'); }
+  scene.environment = r.env; scene.background = r.bg; gHelp.visible = r.help; gUnder.visible = r.under; r.sky.dispose();
+  status(done ? 'HD render ready. Share it, or move and render again.' : undefined);
+}
+$('#hd').addEventListener('click', hdRender);
+cv.addEventListener('pointerdown', () => { if (ptRun) ptStop(false); });
+
+/* share the saved picture with the phone's share sheet, or download it */
+let shotFile = null; // made when the picture is taken, so Share runs inside the tap (Safari needs that)
+async function shareShot(share, name) {
+  const file = shotFile || new File([await (await fetch($('#mimg').src)).blob()], name, { type:'image/jpeg' });
+  if (share && navigator.canShare?.({ files:[file] })) { try { await navigator.share({ files:[file], title:'My I.Fixify design' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  download(file, name);
+}
 
 /* ---------- sample flat (about 10 × 7 m) ---------- */
 function loadSample() {

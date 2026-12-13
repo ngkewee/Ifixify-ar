@@ -1,76 +1,23 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Snap a photo of your room and try new tiles, wall colours, carpentry and furniture at real size. By I.Fixify, Singapore.">
 <title>I.Fixify Room Visualiser</title>
 <meta name="claude:search" content="A phone-friendly room visualiser for renovation: take or upload a photo of a room, pin the floor and walls, then try tiles in different materials and sizes, built-in carpentry and products in true scale. Dark charcoal app with a safety-yellow accent, a large photo stage and tabs for Room, Tiles, Carpentry and Products. A searchable catalogue of TVs, appliances, sofas, tables and storage is placed at real sizes. Similar to an AR home design or tile visualiser tool.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<style>
-/* VOICE: a contractor's working tool, plain and confident, like a site tablet app.
-   IDEA: the customer's own room photo is the canvas; finishes are laid on it in true millimetres.
-   PICTURE: the room photo stage, taking most of the first screen.
-   COLOUR and TYPE: I.Fixify charcoal #222428 ground, safety yellow #FFC72C accent; Archivo.
-   LAYOUT: phone: stage on top, tabbed tool panel below; desktop: stage left, panel right. */
-:root{color-scheme:light;--bg:#f2f2f0;--panel:#ffffff;--line:#e6e3dc;--ink:#222428;--mute:#6f6d68;--y:#FFC72C;--field:#f3f1ec;--sh:0 1px 2px #2224280f,0 4px 14px #2224280d}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.45 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip}
-.top{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;margin-right:auto;line-height:1.1}
-.brand b{font-weight:800;font-size:19px}.brand b i{color:var(--y);font-style:normal}
-.brand small{display:block;color:var(--mute);font-size:13px}
-button,.btn,select{font:inherit;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;position:relative}
-button:hover,.btn:hover{border-color:#bdb9b0}
-button:focus-visible,select:focus-visible,input:focus-visible,.btn:focus-within{outline:2px solid var(--y);outline-offset:2px}
-.pri{background:#222428;color:#fff;border-color:#222428;border-radius:999px}
-.btn input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.app{display:grid;grid-template-rows:auto auto}
-.stage{position:relative;background:#e9e6df;touch-action:none;height:60vh;min-height:320px;user-select:none;-webkit-user-select:none}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hint{position:absolute;left:10px;right:10px;top:10px;background:#000a;color:#fff;font-size:13px;border-radius:10px;padding:8px 12px;pointer-events:none;max-width:560px}
-.panel{background:var(--panel);padding-bottom:env(safe-area-inset-bottom)}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);z-index:2}
-.tabs button{border:0;border-radius:0;background:none;border-bottom:3px solid transparent;color:var(--mute);min-height:50px;padding:0 4px}
-.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--y)}
-.pane{padding:14px 16px 24px;display:none}.pane.on{display:block}
-h3{font-size:13px;color:var(--mute);font-weight:600;margin:18px 0 8px}h3:first-child{margin-top:4px}
-.row{display:flex;flex-wrap:wrap;gap:8px}
-[aria-pressed=true]{border-color:#222428!important;background:#222428;color:#fff}
-.sw{display:inline-block;width:22px;height:22px;border-radius:6px;border:1px solid #0006;flex:none}
-.mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.mats button{justify-content:flex-start;text-align:left;padding:6px 10px;font-weight:500}
-.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-label.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
-input[type=number],input[type=text],select{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;width:100%;font-weight:500}
-input[type=range]{width:100%;accent-color:var(--y);min-height:32px}
-.est{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:16px}
-.est b{font-size:24px;color:var(--ink);font-weight:800}
-.note{font-size:13px;color:var(--mute);margin:8px 0 0}
-.card{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
-.cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.cat button{display:grid;gap:6px;padding:8px;justify-items:center;text-align:center;font-weight:500;font-size:13px}
-.cat canvas{width:100%;height:76px;background:#e6e1d8;border-radius:8px}
-.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px}.chk input{width:20px;height:20px;accent-color:var(--y)}
-.modal{color:#fff;position:fixed;inset:0;background:#000d;display:none;place-items:center;padding:16px;z-index:9}.modal.on{display:grid}
-.modal div{max-width:720px;text-align:center}.modal img{max-width:100%;max-height:70vh;border-radius:8px;display:block;margin:0 auto 12px}
-@media(min-width:900px){.app{grid-template-columns:minmax(0,1fr) 410px;grid-template-rows:none;height:calc(100vh - 62px)}.stage{height:auto}.panel{overflow:auto;border-left:1px solid var(--line)}}
-@media(max-width:480px){.top .lbl,.brand small{display:none}.top button{padding:0 11px}.brand b{font-size:17px}}
-.stage{border-radius:0 0 28px 28px;overflow:hidden}.top{background:var(--bg);border-bottom:0}.panel{background:var(--bg)}
-.tabs{background:var(--bg);border-bottom:0;padding:10px 14px;gap:6px}.tabs button{border-radius:999px;border-bottom:0!important;min-height:42px}.tabs button[aria-selected=true]{background:#222428;color:#fff}
-@media(min-width:900px){.stage{border-radius:0 28px 28px 0}}
-</style></head><body class="hasnav">
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=sentient@300,400&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body class="hasnav">
 <header class="top">
-  <div class="brand"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 19 20 7l14 12v14H6z" fill="none" stroke="#222428" stroke-width="3.2" stroke-linejoin="round"/><path d="m13 22 5 5 10-11" fill="none" stroke="#FFC72C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="mark-house" d="M6 19 20 7l14 12v14H6z" fill="none" stroke-width="3" stroke-linejoin="round"/><path class="mark-tick" d="m13 22 5 5 10-11" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div><b>I<i>.</i>Fixify</b><small>Room visualiser</small></div></div>
   <button id="undo" title="Undo">↶ <span class="lbl">Undo</span></button>
   <button id="before" title="Hold to see the original photo">Before</button>
   <button id="save" class="pri">Save<span class="lbl">image</span></button>
 <nav class="nav" aria-label="Main">
-  <a href="./" data-p="home"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10H3z"/><path d="m8.5 14 2.5 2.5 4.5-5"/></svg>Home</a>
-  <a href="ar.html" data-p="ar"><svg viewBox="0 0 24 24"><path d="M3 8V5h3M18 5h3v3M21 16v3h-3M6 19H3v-3"/><path d="m12 7 5 3v5l-5 3-5-3v-5z"/></svg>Camera</a>
-  <a href="plan.html" data-p="plan"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3z"/><path d="M11 4v7H3M11 15v5M15 11h6"/></svg>Floor plan</a>
-  <a href="photo.html" data-p="photo" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>Photo</a>
+  <a href="./" data-p="home"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10H3z"/><path d="m8.5 14 2.5 2.5 4.5-5"/></svg><span>Home</span></a>
+  <a href="ar.html" data-p="ar"><svg viewBox="0 0 24 24"><path d="M3 8V5h3M18 5h3v3M21 16v3h-3M6 19H3v-3"/><path d="m12 7 5 3v5l-5 3-5-3v-5z"/></svg><span>Camera</span></a>
+  <a href="plan.html" data-p="plan"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3z"/><path d="M11 4v7H3M11 15v5M15 11h6"/></svg><span>Floor plan</span></a>
+  <a href="photo.html" data-p="photo" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><span>Photo</span></a>
 </nav>
 </header>
 <main class="app">
@@ -124,7 +71,7 @@ input[type=range]{width:100%;accent-color:var(--y);min-height:32px}
     </div>
   </aside>
 </main>
-<div class="modal" id="modal" role="dialog" aria-label="Saved image"><div><img id="mimg" alt="Your room with the new finishes"><p>Long-press the image (phone) or right-click it (computer) to save or share.</p><button data-a="close" class="pri">Done</button></div></div>
+<div class="modal" id="modal" role="dialog" aria-label="Saved image"><div><img id="mimg" alt="Your room with the new finishes" src="assets/photo-room.jpg"><p>Share it with your family, your designer or I.Fixify.</p><div class="btnrow"><button class="pri" data-a="share">Share</button><button data-a="dlshot">Download</button><button data-a="close">Done</button></div></div></div>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -401,7 +348,7 @@ function ui(){const s=cur();
     <div class=row style="margin-top:10px"><button data-a=toggle>${s.on?'Hide finishes':'Show finishes'}</button><button data-a=delsurf>Delete surface</button></div>`:'<p class=note>Add a floor or wall.</p>';
   hint(!base?'':mode==='corners'?`Drag the 4 yellow corners onto the real corners of the ${s?s.name.toLowerCase():'surface'}. Corners may sit outside the photo. Then type its real size.`:mode==='protect'?'Paint over furniture or objects that should stay in front of the new finish.':mode==='unprotect'?'Paint to remove the protection.':'Tap a floor or wall to select it. Drag cabinets and products to move them. Hold Before to compare.');
   const t=s&&s.tile;$('#tt').textContent=s?`Tiles on: ${s.name}`:'Select a surface';
-  $('#mats').innerHTML=`<button data-a=mat data-v="" aria-pressed=${!t}><span class=sw style="background:repeating-linear-gradient(45deg,#555 0 4px,#333 4px 8px)"></span>Keep existing</button>`+MATS.map(m=>`<button data-a=mat data-v=${m.id} aria-pressed=${!!t&&t.mat===m.id}><span class=sw style="background:${m.c}"></span>${m.n}</button>`).join('');
+  $('#mats').innerHTML=`<button data-a=mat data-v="" aria-pressed=${!t}><span class="sw sw-none"></span>Keep existing</button>`+MATS.map(m=>`<button data-a=mat data-v=${m.id} aria-pressed=${!!t&&t.mat===m.id}><span class=sw style="background:${m.c}"></span>${m.n}</button>`).join('');
   const T=t||defTile();
   $('#sizes').innerHTML=SIZES.map(z=>`<button data-a=size data-v=${z.join('x')} aria-pressed=${!!t&&T.size.join()===z.join()}>${z[0]}×${z[1]}</button>`).join('');
   $('#lay').innerHTML=LAYS.map(([v,l])=>`<button data-a=lay data-v=${v} aria-pressed=${!!t&&T.layout===v}>${l}</button>`).join('');
@@ -422,6 +369,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-t
   if(b.dataset.tab){tabTo(b.dataset.tab);return}
   const a=b.dataset.a,v=b.dataset.v,s=cur(),it=curItem();let ch=1;
   if(a==='sample'){loadSample();return}
+  else if(a==='share'||a==='dlshot'){(async()=>{const file=window.shotFile||new File([await(await fetch($('#mimg').src)).blob()],'ifixify-room.jpg',{type:'image/jpeg'}),blob=file;
+    if(a==='share'&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'My I.Fixify room'});return}catch(e){if(e.name==='AbortError')return}}
+    const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download='ifixify-room.jpg';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},1000)})();return}
   else if(a==='close'){$('#modal').classList.remove('on');return}
   else if(a==='sel'){S.sel=+v;S.item=null;ch=0}
   else if(a==='mode'){mode=v;ch=0}
@@ -456,7 +406,7 @@ bt.addEventListener('pointerdown',()=>bon(true));['pointerup','pointerleave','po
 bt.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')bon(true)});bt.addEventListener('keyup',()=>bon(false));
 $('#save').addEventListener('click',()=>{if(!base)return;const c=mk();c.width=W0;c.height=H0;const x=c.getContext('2d');x.drawImage(wcv,0,0);
   const f=Math.round(W0/34);x.font=`800 ${f}px Archivo,sans-serif`;const tw=x.measureText('I.Fixify').width;x.fillStyle='rgba(34,36,40,.85)';x.fillRect(W0-tw-f*1.6,H0-f*2.2,tw+f*1.2,f*1.6);x.fillStyle='#FFC72C';x.textBaseline='middle';x.fillText('I.Fixify',W0-tw-f,H0-f*1.4);
-  $('#mimg').src=c.toDataURL('image/jpeg',.9);$('#modal').classList.add('on')});
+  $('#mimg').src=c.toDataURL('image/jpeg',.9);window.shotFile=null;c.toBlob(b=>{window.shotFile=new File([b],'ifixify-room.jpg',{type:'image/jpeg'})},'image/jpeg',.9);$('#modal').classList.add('on')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('on')});
 let pc='All';
 function catUI(){const q=($('#q').value||'').toLowerCase().trim();

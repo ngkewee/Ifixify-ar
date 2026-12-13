@@ -283,6 +283,7 @@ $('#startAR').addEventListener('click', startAR);
 })();
 { const u = new URLSearchParams(location.search); if (u.get('q')) $('#q').value = u.get('q');
   const it = u.get('item'); if (it) { const c = CAT.find(c => c.m === it); if (c) st.ci = c.i; }
+  const mt = u.get('mat'); if (mt && MATS.some(m => m.id === mt)) st.tile.mat = mt;
   if (u.get('tab') === 'tile') document.querySelector('[data-tab=tile]')?.click(); }
 gridUI(); tileUI(); sizeView(); refreshPreview();
 
