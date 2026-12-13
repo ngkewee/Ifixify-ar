@@ -1,0 +1,35 @@
+"""Stamps the shared site header and footer into every page. Run: python3 tools/site.py"""
+import re, pathlib
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+LINKS = [('./', 'home', 'Home'), ('bto.html', 'bto', 'BTO rules'), ('rules.html', 'rules', 'General rules'), ('tiles.html', 'tiles', 'Tiles'),
+         ('paint.html', 'paint', 'Paint'), ('visualise.html', 'ar', 'AR visualiser'), ('plan.html', 'plan', 'Floor plan')]
+PAGE = {'index.html': 'home', 'bto.html': 'bto', 'rules.html': 'rules', 'tiles.html': 'tiles', 'paint.html': 'paint',
+        'visualise.html': 'ar', 'ar.html': 'ar', 'photo.html': 'ar', 'plan.html': 'plan'}
+MARK = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="mark-house" d="M6 19 20 7l14 12v14H6z" fill="none" stroke-width="3" stroke-linejoin="round"/><path class="mark-tick" d="m13 22 5 5 10-11" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+def head(p):
+    links = ''.join(f'<a href="{h}"{" aria-current=\"page\"" if k == PAGE[p] else ""}>{t}</a>' for h, k, t in LINKS)
+    return (f'<!--site-head--><a class="skip" href="#main">Skip to content</a>\n<header class="top site">\n  <a class="brand" href="./">{MARK}<div><b>I<i>.</i>Fixify</b><small>Renovation in Singapore</small></div></a>\n'
+            f'  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu"><span>Menu</span></button>\n'
+            f'  <nav id="site-menu" class="site-nav" aria-label="Main">{links}</nav>\n</header><!--/site-head-->')
+
+FOOT = ('<!--site-foot--><footer class="foot site-foot">\n  <div class="container foot-grid">\n'
+        '    <p class="foot-mark"><b>I<i>.</i>Fixify</b> Like it’s our own.</p>\n'
+        '    <nav aria-label="Guides"><h2>Guides</h2><a href="bto.html">BTO rules</a><a href="rules.html">General rules</a><a href="tiles.html">Tiles</a><a href="paint.html">Paint</a></nav>\n'
+        '    <nav aria-label="Tools"><h2>Tools</h2><a href="visualise.html">AR visualiser</a><a href="plan.html">Floor plan</a><a href="photo.html">Room photo</a></nav>\n'
+        '    <p class="note">Rules are summarised from HDB and MyNiceHome and were checked in December 2026. Confirm on <a href="https://www.hdb.gov.sg">hdb.gov.sg</a> before you start. Free online models by <a href="https://polyhaven.com">Poly Haven</a>, CC0.</p>\n'
+        '  </div>\n</footer><!--/site-foot-->')
+
+for p in PAGE:
+    f = ROOT / p
+    if not f.exists(): continue
+    s = f.read_text()
+    s = re.sub(r'<!--site-head-->.*?<!--/site-head-->|<header class="top">.*?</header>', head(p), s, count=1, flags=re.S)
+    s = s.replace('<body class="hasnav">', '<body>')
+    if '<!--site-foot-->' in s or '<footer class="foot">' in s:
+        s = re.sub(r'<!--site-foot-->.*?<!--/site-foot-->|<footer class="foot">.*?</footer>', FOOT, s, count=1, flags=re.S)
+    if 'id="main"' not in s: s = s.replace('<main', '<main id="main"', 1)
+    if 'site.js' not in s: s = s.replace('</body>', '<script src="site.js" defer></script>\n</body>')
+    if 'site.css' not in s: s = s.replace('<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css">\n<link rel="stylesheet" href="site.css">')
+    f.write_text(s)
+    print('stamped', p)

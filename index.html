@@ -1,47 +1,55 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en-SG"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>I.Fixify Home Visualiser</title>
-<meta name="description" content="Try tiles, furniture and appliances in your own room, plan your layout in 3D and walk through it. By I.Fixify, Singapore.">
+<title>I.Fixify · Renovation guides and tools for Singapore homes</title>
+<meta name="description" content="HDB BTO renovation rules, tile and paint guides, and free tools to see furniture and tiles in your room and plan your flat in 3D. By I.Fixify, Singapore.">
 <meta name="theme-color" content="#f1ede6">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23222428'/%3E%3Cpath d='M8 19 20 9l12 10v12H8z' fill='none' stroke='%23fff' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='m14 22 4 4 8-9' fill='none' stroke='%23FFC72C' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://api.fontshare.com" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://api.fontshare.com/v2/css?f[]=sentient@300,400&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="home.css">
-</head><body class="hasnav">
-<header class="top">
-  <a class="brand" href="./"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="mark-house" d="M6 19 20 7l14 12v14H6z" fill="none" stroke-width="3" stroke-linejoin="round"/><path class="mark-tick" d="m13 22 5 5 10-11" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>I<i>.</i>Fixify</b><small>Home visualiser</small></div></a>
-  <nav class="nav" aria-label="Main">
-  <a href="./" data-p="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10H3z"/><path d="m8.5 14 2.5 2.5 4.5-5"/></svg><span>Home</span></a>
-  <a href="ar.html" data-p="ar" ><svg viewBox="0 0 24 24"><path d="M3 8V5h3M18 5h3v3M21 16v3h-3M6 19H3v-3"/><path d="m12 7 5 3v5l-5 3-5-3v-5z"/></svg><span>Camera</span></a>
-  <a href="plan.html" data-p="plan"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3z"/><path d="M11 4v7H3M11 15v5M15 11h6"/></svg><span>Floor plan</span></a>
-  <a href="photo.html" data-p="photo"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><span>Photo</span></a>
-</nav>
-</header>
-<main>
-  <section class="hero">
+<link rel="stylesheet" href="site.css">
+</head><body>
+<!--site-head--><a class="skip" href="#main">Skip to content</a>
+<header class="top site">
+  <a class="brand" href="./"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="mark-house" d="M6 19 20 7l14 12v14H6z" fill="none" stroke-width="3" stroke-linejoin="round"/><path class="mark-tick" d="m13 22 5 5 10-11" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>I<i>.</i>Fixify</b><small>Renovation in Singapore</small></div></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu"><span>Menu</span></button>
+  <nav id="site-menu" class="site-nav" aria-label="Main"><a href="./" aria-current="page">Home</a><a href="bto.html">BTO rules</a><a href="rules.html">General rules</a><a href="tiles.html">Tiles</a><a href="paint.html">Paint</a><a href="visualise.html">AR visualiser</a><a href="plan.html">Floor plan</a></nav>
+</header><!--/site-head-->
+<main id="main">
+  <section class="hero" data-enter>
     <div class="container hero-grid">
       <div class="hero-text">
-        <h1>Your new home, before we build&nbsp;it</h1>
-        <p class="lead">Place real furniture and tiles in your room, then walk through it.</p>
-        <div class="actions"><a class="btn pri big" href="ar.html">Open the camera</a><a class="quiet" href="plan.html">Start from a floor plan</a></div>
+        <h1>Renovation guides and tools for Singapore homes</h1>
+        <p class="lead">The HDB rules in plain words, how to pick tiles and paint, and free tools to see it all in your own room first.</p>
+        <p class="fact"><b>3 years</b><span>New BTO flat? Toilet tiles stay for the first three years. <a class="quiet" href="bto.html">Read the BTO rules</a></span></p>
+        <div class="actions"><a class="btn pri big" href="plan.html">Plan my flat in 3D</a><a class="quiet" href="visualise.html">See furniture in my room</a></div>
       </div>
       <figure class="print">
-        <div class="mat"><img src="assets/room-living.jpg" alt="Living room of the sample flat, seen at eye height in the walk-through" width="720" height="954"></div>
-        <figcaption><span class="pencil" aria-hidden="true"></span>Walk-through of the sample flat, at eye height</figcaption>
+        <div class="mat"><img src="assets/room-living.jpg" alt="Living room of a sample flat, planned in the I.Fixify floor plan tool" width="720" height="954"></div>
       </figure>
+    </div>
+  </section>
+
+  <section class="guides">
+    <div class="container">
+      <h2>Know the rules before the hacking starts</h2>
+      <ul class="cards four">
+        <li><a href="bto.html"><figure><img src="assets/plan-3d.jpg" alt="3D plan of a BTO flat" width="640" height="480" loading="lazy"></figure><b>BTO rules</b><span>The 3-year rule, permits, working hours and the walls you never touch.</span></a></li>
+        <li><a href="rules.html"><figure><img src="assets/room-bedroom.jpg" alt="Finished bedroom" width="640" height="480" loading="lazy"></figure><b>General rules</b><span>Quotations, payments, licensed trades, waterproofing and handover.</span></a></li>
+        <li><a href="tiles.html"><figure><img src="assets/tile-terrazzo.jpg" alt="Terrazzo tile" width="640" height="480" loading="lazy"></figure><b>Tiles guide</b><span>Porcelain or ceramic, slip ratings, sizes, and how many boxes.</span></a></li>
+        <li><a href="paint.html"><figure><img src="assets/photo-room.jpg" alt="Room with freshly painted walls" width="640" height="480" loading="lazy"></figure><b>Paint guide</b><span>Sheen for each room, mould-proof paint, and how many litres.</span></a></li>
+      </ul>
     </div>
   </section>
 
   <section class="ways">
     <div class="container">
-      <h2>Four ways to see it</h2>
+      <h2>See it before you build it</h2>
       <ol class="ruled">
-        <li><a href="ar.html"><img src="assets/room-living2.jpg" alt="" width="96" height="96" loading="lazy"><span><b>In your room</b><span>Point the camera, place a sofa or lay tiles at real size.</span></span></a></li>
-        <li><a href="plan.html#walk"><img src="assets/room-bedroom.jpg" alt="" width="96" height="96" loading="lazy"><span><b>Walk through</b><span>Stand inside the design at eye height and look around.</span></span></a></li>
-        <li><a href="plan.html"><img src="assets/plan-3d.jpg" alt="" width="96" height="96" loading="lazy"><span><b>From your floor plan</b><span>Upload the plan, trace the walls, see every room in 3D.</span></span></a></li>
-        <li><a href="photo.html"><img src="assets/photo-room.jpg" alt="" width="96" height="96" loading="lazy"><span><b>On a room photo</b><span>Snap the room, then change the floor and walls.</span></span></a></li>
+        <li><a href="visualise.html"><img src="assets/room-living2.jpg" alt="" width="96" height="96" loading="lazy"><span><b>AR visualiser</b><span>Point the camera, place a sofa or lay tiles at real size.</span></span></a></li>
+        <li><a href="plan.html"><img src="assets/tile-oak.jpg" alt="" width="96" height="96" loading="lazy"><span><b>Floor plan and edits</b><span>Upload your plan, furnish it, measure gaps and walk through in 3D.</span></span></a></li>
       </ol>
     </div>
   </section>
@@ -80,12 +88,14 @@
     </div>
   </section>
 </main>
-<footer class="foot">
-  <div class="container foot-row">
+<!--site-foot--><footer class="foot site-foot">
+  <div class="container foot-grid">
     <p class="foot-mark"><b>I<i>.</i>Fixify</b> Like it’s our own.</p>
-    <p class="note">Renovation in Singapore. Free online models by <a href="https://polyhaven.com">Poly Haven</a>, CC0.</p>
+    <nav aria-label="Guides"><h2>Guides</h2><a href="bto.html">BTO rules</a><a href="rules.html">General rules</a><a href="tiles.html">Tiles</a><a href="paint.html">Paint</a></nav>
+    <nav aria-label="Tools"><h2>Tools</h2><a href="visualise.html">AR visualiser</a><a href="plan.html">Floor plan</a><a href="photo.html">Room photo</a></nav>
+    <p class="note">Rules are summarised from HDB and MyNiceHome and were checked in December 2026. Confirm on <a href="https://www.hdb.gov.sg">hdb.gov.sg</a> before you start. Free online models by <a href="https://polyhaven.com">Poly Haven</a>, CC0.</p>
   </div>
-</footer>
+</footer><!--/site-foot-->
 <script>
 try { const s = localStorage.getItem('ifixify-plan-v1'); if (s) { const d = JSON.parse(s); document.getElementById('mine').hidden = false; document.getElementById('mineInfo').textContent = d.walls.length + ' walls and ' + d.items.length + ' items, saved on this phone.'; } } catch (e) {}
 const strips = document.querySelectorAll('.strip');
@@ -96,4 +106,5 @@ strips.forEach(b => b.addEventListener('click', () => {
   document.getElementById('tileGo').href = 'ar.html?tab=tile&mat=' + b.dataset.mat;
 }));
 </script>
+<script src="site.js" defer></script>
 </body></html>
