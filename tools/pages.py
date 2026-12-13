@@ -16,6 +16,7 @@ def page(name, title, desc, body, script='', extra_head='', img='assets/photos/m
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:image" content="{img}">
 <meta name="theme-color" content="#fbf9f5">
 <link rel="icon" href="{ICON}">
+<script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://api.fontshare.com" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://api.fontshare.com/v2/css?f[]=sentient@300,300i,400&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -45,37 +46,45 @@ def call(h2, label='Message us on WhatsApp', job=''):
 
 # ---------------- Home ----------------
 P = 'assets/photos/'
-FIXCARDS = [('plumbing', 'tap', 'A kitchen tap over a sink', 'Leaks and plumbing', 'Dripping taps, ceiling leaks, choked drains, running toilets.'),
-            ('electrical', 'electrician', 'An electrician testing wiring', 'Power and lights', 'Power trips, dead sockets, new lights and points.'),
-            ('aircon', 'aircon', 'A technician working on an aircon unit', 'Aircon', 'Dripping units, servicing and new installs.'),
-            ('handyman', 'tools', 'Hammer, pliers, screwdriver and nails on a white table', 'Odd jobs', 'TV and shelf mounting, curtain tracks, doors, hinges and locks.'),
-            ('tiling', 'bathroom', 'A bright bathroom with marble tiles and a glass shower', 'Tiles and waterproofing', 'Hollow or popping tiles, regrouting, wet-area leaks.'),
-            ('painting', 'painting', 'A hand rolling white paint onto a wall', 'Painting and touch-ups', 'Patch and paint one wall or the whole flat, mould treatment.')]
+FIXCARDS = [('plumbing', 'tap', 'A kitchen tap over a sink', 'Leaks and plumbing', 'Dripping taps, ceiling leaks, choked drains and running toilets. We find where the water comes from, not just where it shows.'),
+            ('electrical', 'electrician', 'An electrician testing wiring', 'Power and lights', 'Power trips, dead sockets, new lights and points. New wiring is done by a licensed electrical worker.'),
+            ('aircon', 'aircon', 'A technician working on an aircon unit', 'Aircon', 'Dripping units, weak cooling, servicing and new installs by a trained installer.'),
+            ('handyman', 'fix-wall', 'A handyman fixing a fitting to a wall', 'Odd jobs', 'TV and shelf mounting, curtain tracks, doors, hinges and locks. The list on your fridge, done in one visit.'),
+            ('tiling', 'bathroom', 'A bright bathroom with marble tiles and a glass shower', 'Tiles and waterproofing', 'Hollow or popping tiles, regrouting and wet-area leaks, fixed before they spread.'),
+            ('painting', 'painting', 'A hand rolling white paint onto a wall', 'Painting and touch-ups', 'Patch and paint one wall or the whole flat, with mould treatment where it is needed.')]
+SLIDES = [('hero-condo', 'A bright condo living room with a cream sofa'), ('hero-city', 'A living room with a city view'), ('hero-bright', 'A sunny living room with soft chairs')]
 page('index.html', 'I.Fixify · Handyman and home repairs in Singapore', 'I.Fixify is a Singapore handyman for leaks, power trips, aircon, doors, tiles and painting, with renovation when you need it. Plus free must-know guides and 3D tools.',
-f'''<section class="mhero"><div class="container">
-  <h1 class="words">Your home, <em>fixed</em> like it’s our own.</h1>
-  <div class="intro" data-enter><p class="lead">A Singapore handyman for the jobs that can’t wait: leaks, power trips, aircon, doors, tiles and paint. Renovation too, when it’s time.</p>
-    <div class="acts"><a class="pill solid" href="contact.html">Get it fixed {AR}</a><a class="pill ghost" href="guide.html#fixes">What’s wrong? Check first</a></div></div>
-  <div class="cover"><figure class="frame main"><img src="{P}measure.jpg" alt="Hands measuring a board with a yellow tape measure" width="1400" height="1400" fetchpriority="high"></figure>
-    <span class="tag">Handyman and renovation, Singapore</span>
-    <figure class="frame inset"><img src="{P}living-bright.jpg" alt="A bright living room with a white sofa and herringbone floor" width="933" height="1400"></figure></div>
-</div></section>
+f"""<section class="show" aria-label="Introduction">
+  <div class="slides">{''.join(f'<img src="{P}{f}.jpg" alt="{alt}" width="2000" height="1333"{" fetchpriority=high" if i == 0 else ""} style="--n:{i}">' for i, (f, alt) in enumerate(SLIDES))}</div>
+  <div class="container">
+    <h1 class="words">Your home, <em>fixed</em> like it’s our own.</h1>
+    <div class="row" data-enter><p class="lead">Leaks, power trips, aircon, doors, tiles and paint. Send a photo and we tell you what it needs.</p>
+      <div class="acts"><a class="pill light" href="contact.html">Get it fixed {AR}</a><a class="pill clear" href="guide.html#fixes">What’s wrong? Check first</a></div></div>
+  </div>
+  <div class="dots" aria-hidden="true">{''.join(f'<i style="--n:{i}"></i>' for i in range(len(SLIDES)))}</div>
+</section>
 
 <section class="statement"><div class="container">
-  <p class="reveal">We fix <span class="chip"><img src="{P}tap.jpg" alt="" width="96" height="48"></span> the drip, the trip <span class="chip"><img src="{P}breakers.jpg" alt="" width="96" height="48"></span> and the squeak, <span class="muted">and leave the place cleaner than we found it.</span></p>
+  <p class="reveal">We fix <span class="chip"><img src="{P}tap.jpg" alt="" width="96" height="48"></span> the drip, the trip <span class="chip"><img src="{P}breakers.jpg" alt="" width="96" height="48"></span> and the squeak <span class="chip"><img src="{P}hang.jpg" alt="" width="96" height="48"></span>, <span class="muted">and leave the place cleaner than we found it.</span></p>
 </div></section>
 
 <section><div class="container">
-  <div class="head reveal"><h2>What we <em>fix</em></h2><p>Send a photo of the problem. We reply with what it needs and when we can come.</p></div>
-  <ul class="fixgrid">{''.join(f'<li class="reveal"><a href="contact.html#{k}"><figure class="frame"><img src="{P}{img}.jpg" alt="{alt}" width="1400" height="933" loading="lazy"></figure><b>{t}</b><span>{d}</span></a></li>' for k, img, alt, t, d in FIXCARDS)}</ul>
+  <div class="head reveal"><h2>What we <em>fix</em></h2><p>Six kinds of job make up most of our week. Scroll through them, then send us a photo of yours.</p></div>
+  <ol class="stack">{''.join(f'<li style="--i:{i}" id="fix-{k}"><article><figure class="frame"><img src="{P}{img}.jpg" alt="{alt}" width="1400" height="933" loading="lazy"></figure><div class="txt"><span class="no">0{i + 1}</span><h3>{t}</h3><p>{d}</p><a class="pill ghost" href="contact.html#{k}">Ask about {t.split(" and ")[0].lower()}</a></div></article></li>' for i, (k, img, alt, t, d) in enumerate(FIXCARDS))}</ol>
 </div></section>
 
+<section class="band" aria-labelledby="reno"><figure><img src="{P}hero-bright.jpg" alt="" width="2000" height="1333" loading="lazy"></figure>
+  <div class="container"><h2 id="reno" class="reveal">When it’s time to <em>renovate</em></h2>
+  <p class="reveal">The team that fixes your tap can redo the kitchen. We plan it with you in 3D first, so you see it before we start.</p>
+  <p class="reveal"><a class="pill light" href="contact.html#renovation">Talk about a renovation</a><a class="pill clear" href="plan.html">Plan my flat in 3D</a></p></div>
+</section>
+
 <section><div class="container">
-  <div class="duo">
-    <article class="reveal"><figure class="frame unveil"><img src="{P}kitchen-island.jpg" alt="A white kitchen with a marble island and woven stools" width="933" height="1400" loading="lazy"></figure></article>
-    <article class="reveal"><h2>When it’s time to <em>renovate</em></h2><p>The same team that fixes your tap can redo the kitchen. We plan it with you in 3D first, so you see it before we start.</p>
-      <ul><li>New BTO and resale HDB flats, condos</li><li>Hacking, tiling and waterproofing</li><li>Carpentry, kitchens and wardrobes</li><li>Lighting and electrical points</li></ul>
-      <p><a class="pill ghost" href="contact.html#renovation">Talk about a renovation</a></p></article>
+  <div class="pair">
+    <figure class="frame unveil"><img src="{P}kitchen-island.jpg" alt="A white kitchen with a marble island and woven stools" width="933" height="1400" loading="lazy"></figure>
+    <figure class="frame unveil late"><img src="{P}bedroom.jpg" alt="A calm bedroom with wood panels and soft lighting" width="1400" height="788" loading="lazy"></figure>
+    <div class="reveal"><h2>Renovation, <em>start to finish</em></h2>
+      <ul class="ticks"><li>New BTO and resale HDB flats, condos</li><li>Hacking, tiling and waterproofing</li><li>Carpentry, kitchens and wardrobes</li><li>Lighting and electrical points</li></ul></div>
   </div>
 </div></section>
 
@@ -100,9 +109,9 @@ f'''<section class="mhero"><div class="container">
 </div></section>
 
 <section class="mine" id="mine" hidden><div class="container head"><h2>Your saved design</h2><p id="mineInfo"></p><a class="pill ghost" href="plan.html">Open it</a></div></section>
-''' + call('Something <em>broken?</em> Send us a photo.', 'Send a photo on WhatsApp', 'a home repair'),
-'''<script>try { const s = localStorage.getItem('ifixify-plan-v1'); if (s) { const d = JSON.parse(s); document.getElementById('mine').hidden = false; document.getElementById('mineInfo').textContent = d.walls.length + ' walls and ' + d.items.length + ' items, saved on this phone.'; } } catch (e) {}</script>
-''', img='assets/photos/measure.jpg')
+""" + call('Something <em>broken?</em> Send us a photo.', 'Send a photo on WhatsApp', 'a home repair').replace('<section class="call">', f'<section class="call photo"><figure><img src="{P}hang.jpg" alt="" width="1600" height="1073" loading="lazy"></figure>'),
+"""<script>try {{ const s = localStorage.getItem('ifixify-plan-v1'); if (s) {{ const d = JSON.parse(s); document.getElementById('mine').hidden = false; document.getElementById('mineInfo').textContent = d.walls.length + ' walls and ' + d.items.length + ' items, saved on this phone.'; }} }} catch (e) {{}}</script>
+""".replace('{{','{').replace('}}','}'), img='assets/photos/hero-condo.jpg')
 
 # ---------------- Must-know guide ----------------
 STEPS = [

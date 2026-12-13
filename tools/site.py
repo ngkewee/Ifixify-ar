@@ -17,7 +17,7 @@ FOOT = ('<!--site-foot--><footer class="foot site-foot">\n  <div class="containe
         '    <p class="foot-mark"><b>I<i>.</i>Fixify</b> Like it’s our own.</p>\n'
         '    <nav aria-label="Guides"><h2>Guides</h2><a href="guide.html">Must-know guide</a><a href="guide.html#fixes">Home fixes</a><a href="contact.html">Contact</a></nav>\n'
         '    <nav aria-label="Tools"><h2>Tools</h2><a href="visualise.html">AR visualiser</a><a href="plan.html">Floor plan</a><a href="photo.html">Room photo</a></nav>\n'
-        '    <p class="note">Handyman repairs and renovation across Singapore. HDB rules checked against <a href="https://www.hdb.gov.sg">hdb.gov.sg</a> in December 2026. Free online models by <a href="https://polyhaven.com">Poly Haven</a>, CC0. Photos on <a href="https://unsplash.com">Unsplash</a> by Valentina Giarre, Julia, Kelly Sikkema, Markus Spiske, Emmanuel Ikwuegbu, Saemi Kim, Julie Molliver, 99.films, Andrew Itaga, Jakob Owens, Franco Debartolo, Sasun Bughdaryan and Lotus Design N Print.</p>\n'
+        '    <p class="note">Handyman repairs and renovation across Singapore. HDB rules checked against <a href="https://www.hdb.gov.sg">hdb.gov.sg</a> in December 2026. Free online models by <a href="https://polyhaven.com">Poly Haven</a>, CC0. Photos on <a href="https://unsplash.com">Unsplash</a> by WE DO Interior Design &amp; Fit Out, Nha Chill, Franco Debartolo, Valentina Giarre, Kelly Sikkema, Markus Spiske, Emmanuel Ikwuegbu, Saemi Kim, Bermix Studio, Barney Goodman, Julie Molliver, 99.films, Andrew Itaga, Jakob Owens, POOJAN THANEKAR, Sasun Bughdaryan and Lotus Design N Print.</p>\n'
         '  </div>\n</footer><!--/site-foot-->')
 
 for p in PAGE:
