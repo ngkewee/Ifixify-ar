@@ -140,6 +140,7 @@ function queueExport() {
       const obj = currentObject(), wall = st.tab === 'prod' && WALL.has(curC().p);
       if (lastURL) { URL.revokeObjectURL(lastURL); lastURL = null; }
       if (isIOS) {
+        obj.updateMatrixWorld(true); // the exporter reads matrixWorld; without this the mm-to-metre scale is lost and the piece is 1000x too big
         const data = await usdz.parse(obj, { quickLookCompatible:true, maxTextureSize:1024, ar:{ anchoring:{ type:'plane' }, planeAnchoring:{ alignment: wall ? 'vertical' : 'horizontal' } } });
         if (my !== job) return;
         lastURL = URL.createObjectURL(new Blob([data], { type:'model/vnd.usdz+zip' })); ready = true;

@@ -26,7 +26,7 @@ const R = new T.WebGLRenderer({ canvas:cv, antialias:true, preserveDrawingBuffer
 R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = .9;
 R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
 const scene = new T.Scene(); scene.background = new T.Color('#f1ede6'); scene.environment = new T.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture;
-scene.add(new T.HemisphereLight(0xffffff, 0x8a7f70, .8));
+const hemi = new T.HemisphereLight(0xffffff, 0x8a7f70, .8); scene.add(hemi);
 const sun = new T.DirectionalLight(0xfff3e2, 2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0004; sun.shadow.radius = 4; scene.add(sun, sun.target);
 const ground = new T.Mesh(new T.PlaneGeometry(200, 200), new T.MeshStandardMaterial({ color:'#e6e0d6', roughness:1 })); ground.rotation.x = -Math.PI/2; ground.position.y = -.01; ground.receiveShadow = true; scene.add(ground);
 const gUnder = new T.Group(), gFloor = new T.Group(), gWalls = new T.Group(), gItems = new T.Group(), gHelp = new T.Group(); scene.add(gUnder, gFloor, gWalls, gItems, gHelp);
@@ -229,7 +229,7 @@ let down = null, drag = null;
 cv.addEventListener('pointerdown', e => {
   if (view === 'walk') return;
   down = { x:e.clientX, y:e.clientY, t:performance.now() };
-  if (tool === 'select') { const id = pickItem(e); if (id) { const it = D.items.find(i => i.id === id), p = groundPx(e); if (it && p) { drag = { it, dx: it.x - p[0], dy: it.y - p[1] }; sel = { k:'item', id }; ctlP.enabled = ctl3.enabled = false; cv.setPointerCapture(e.pointerId); ui(); helpers(); } } }
+  if (tool === 'select' && !(view === 'edit' && ED.mode !== 'move')) { const id = pickItem(e); if (id) { const it = D.items.find(i => i.id === id), p = groundPx(e); if (it && p) { drag = { it, dx: it.x - p[0], dy: it.y - p[1] }; sel = { k:'item', id }; ctlP.enabled = ctl3.enabled = false; cv.setPointerCapture(e.pointerId); ui(); helpers(); } } }
 });
 cv.addEventListener('pointermove', e => {
   if (!drag || view === 'walk') return; const p = groundPx(e); if (!p) return; drag.it.x = p[0] + drag.dx; drag.it.y = p[1] + drag.dy; drag.moved = 1;
@@ -258,6 +258,7 @@ function tap(e) {
     const n = nearestWall(p); if (!n) { status('Tap closer to a wall.'); return; }
     const w = { door:.9, window:1.2, slide:2.4 }[tool]; (D.walls[n.i].ops ||= []).push({ k:tool, at:n.at, w }); commit(); buildWalls(); return;
   }
+  if (view === 'edit' && ED.mode === 'measure') return measurePick(pickItem(e));
   const id = pickItem(e); if (id) { sel = { k:'item', id }; }
   else { const wi = pickWall(e); sel = wi != null ? { k:'wall', i:wi } : null; }
   helpers(); ui();
@@ -276,8 +277,9 @@ function setView(v) {
   ctlP.enabled = v === 'plan'; ctl3.enabled = v === '3d' || v === 'edit'; ctl3.minPolarAngle = v === 'edit' ? .35 : 0; ctl3.maxPolarAngle = v === 'edit' ? 1.15 : Math.PI * .48; gUnder.visible = v === 'plan'; gHelp.visible = v !== 'walk'; if (v !== 'plan' && tool !== 'select') { tool = 'select'; chain = null; }
   if (v === 'walk') { if (was !== 'walk') { WK.saved = { p:cam3.position.clone(), q:cam3.quaternion.clone() }; enterWalk(); } scene.background.set('#dfe3e6'); ground.material.color.set('#b7bdb0'); }
   else { scene.background.set('#f1ede6'); ground.material.color.set('#e6e0d6'); if (was === 'walk') { cam3.fov = 50; cam3.updateProjectionMatrix(); if (WK.saved) { cam3.position.copy(WK.saved.p); cam3.quaternion.copy(WK.saved.q); } ctl3.update(); } }
-  if (v === 'edit' && was !== 'edit') edCamera(); edGrid();
-  placeLamps(v === 'walk'); buildWalls(); buildCeil(); helpers(); ui(); }
+  if ((v === 'edit') !== (was === 'edit')) setTimeout(size, 30);
+  if (v === 'edit' && was !== 'edit') edCamera(); edGrid(); edLight(v === 'edit' ? ED.light : 0);
+  placeLamps(v === 'walk' || (v === 'edit' && ED.light > 0)); buildWalls(); buildCeil(); helpers(); ui(); }
 let fcat = 'All';
 function ui() {
   $$('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === tool));
@@ -390,18 +392,39 @@ function scr(x, y, z) { v3.set(x, y, z).project(cam3); const r = cv.getBoundingC
 function edDraw() {
   if (!edBox) edMeasure();
   // rulers every metre along the front edge and both sides
-  const b = edBox, step = Math.max(b.x1 - b.x0, b.z1 - b.z0) > 14 ? 2 : 1, rule = [];
-  for (let x = b.x0; x <= b.x1 + 1e-6; x += step) { const p = scr(x, 0, b.z1); if (p) rule.push(`<span style="transform:translate(${p[0]}px,${p[1] + 14}px)">${x - b.x0} m</span>`); }
-  for (let z = b.z0 + step; z <= b.z1 + 1e-6; z += step) for (const x of [b.x0, b.x1]) { const p = scr(x, 0, z); if (p) rule.push(`<span style="transform:translate(${p[0] + (x === b.x0 ? -26 : 26)}px,${p[1]}px)">${b.z1 - z} m</span>`); }
-  $('#edRule').innerHTML = rule.join('');
+  const b = edBox, big = Math.max(b.x1 - b.x0, b.z1 - b.z0) > 14, step = ED.ft ? FT * (big ? 10 : 5) : big || cv.clientWidth < 600 ? 2 : 1, unit = ED.ft ? ' ft' : ' m', rule = [];
+  const lab = d => Math.round(d / (ED.ft ? FT : 1)) + unit;
+  if (ED.grid) {
+    for (let x = b.x0; x <= b.x1 + 1e-6; x += step) { const p = scr(x, 0, b.z1); if (p) rule.push(`<span style="transform:translate(${p[0]}px,${p[1] + 14}px)">${lab(x - b.x0)}</span>`); }
+    for (let z = b.z1 - step; z >= b.z0 - 1e-6; z -= step) for (const x of [b.x0, b.x1]) { const p = scr(x, 0, z); if (p) rule.push(`<span style="transform:translate(${p[0] + (x === b.x0 ? -26 : 26)}px,${p[1]}px)">${lab(b.z1 - z)}</span>`); }
+  }
+  // measure: the clear gap between two pieces, kept live while they move
+  const mlines = []; let tip = ED.mode === 'measure' ? 'Tap a piece to start measuring.' : '';
+  const gA = ED.mA && cache.get(ED.mA), gB = ED.mB && cache.get(ED.mB);
+  if (ED.mA && !gA) ED.mA = ED.mB = null;
+  if (gA && !gB && ED.mode === 'measure') tip = 'Now tap a second piece.';
+  if (gA && gB && ED.dist) {
+    const A = new T.Box3().setFromObject(gA), B = new T.Box3().setFromObject(gB);
+    const pa = new T.Vector3(Math.min(Math.max(B.getCenter(v3b).x, A.min.x), A.max.x), 0, Math.min(Math.max(B.getCenter(v3b).z, A.min.z), A.max.z));
+    const pb = new T.Vector3(Math.min(Math.max(pa.x, B.min.x), B.max.x), 0, Math.min(Math.max(pa.z, B.min.z), B.max.z));
+    pa.set(Math.min(Math.max(pb.x, A.min.x), A.max.x), 0, Math.min(Math.max(pb.z, A.min.z), A.max.z));
+    const gap = Math.hypot(pb.x - pa.x, pb.z - pa.z), s1 = scr(pa.x, .02, pa.z), s2 = scr(pb.x, .02, pb.z);
+    if (s1 && s2) { mlines.push(`<line class="ml" x1="${s1[0]}" y1="${s1[1]}" x2="${s2[0]}" y2="${s2[1]}"/><circle class="ml" cx="${s1[0]}" cy="${s1[1]}" r="4"/><circle class="ml" cx="${s2[0]}" cy="${s2[1]}" r="4"/>`);
+      rule.push(`<span class="meas" style="transform:translate(${(s1[0] + s2[0]) / 2}px,${(s1[1] + s2[1]) / 2}px)">${gap < .005 ? 'Touching' : fmtLen(gap)}</span>`); }
+    tip = '';
+  }
+  $('#edRule').innerHTML = rule.join(''); const te = $('#edTip'); te.hidden = !tip; te.textContent = tip;
   // name tags, nudged up where they would overlap, each tied to its piece by a leader line
-  const tags = [], placed = [], lines = [], W = cv.clientWidth, narrow = W < 600, top = $('.tools').offsetHeight + 40;
+  const tt = $('.tools').offsetHeight + 16; stage.style.setProperty('--ed-top', tt + 'px');
+  const tags = [], placed = [], lines = [], W = cv.clientWidth, narrow = W < 600, top = tt + ($('#edBar').hidden ? $('#edChips').offsetHeight : $('#edBar').offsetHeight) + 40;
   for (const it of D.items) {
     const g = cache.get(it.id); if (!g) continue; const c = g.userData.c, h = (it.el || 0) + (it.sz ? it.sz[2] : c.h) / 1000;
     const a = scr(g.position.x, h, g.position.z); if (!a) continue;
     // phones drop the maker name (the bar shows the full name once picked)
     let name = narrow ? it.name.replace(/^\S+\s+/, '') : it.name; const max = narrow ? 16 : 22;
-    if (name.length > max) name = name.slice(0, max - 1) + '…'; const w = name.length * 7 + 24, x = Math.min(Math.max(a[0], w / 2 + 6), W - w / 2 - ($(".edside").offsetWidth + 16));
+    if (name.length > max) name = name.slice(0, max - 1) + '…';
+    const ab = it.id === ED.mA ? 'A ' : it.id === ED.mB ? 'B ' : ''; name = ab + name;
+    if (ED.sizes) { const z = it.sz || [c.w, c.d]; name += ' · ' + fmtSize(z[0], z[1]); } const w = name.length * 7 + 24, x = Math.min(Math.max(a[0], w / 2 + 6), W - w / 2 - ($(".edside").offsetWidth + 16));
     let y = a[1] - 44, hit = true;
     while (hit) { hit = false; for (const q of placed) if (Math.abs(q.x - x) < (q.w + w) / 2 + 4 && Math.abs(q.y - y) < 34) { y = q.y - 36; hit = true; } }
     const on = sel && sel.id === it.id;
@@ -411,13 +434,56 @@ function edDraw() {
     lines.push(`<line x1="${x}" y1="${y}" x2="${a[0]}" y2="${a[1]}"/><circle cx="${a[0]}" cy="${a[1]}" r="3"/>`);
   }
   const html = tags.join(''); if (html !== edDraw.last) { $('#edLabels').innerHTML = html; edDraw.last = html; }
-  $('#edLines').innerHTML = lines.join('');
+  $('#edLines').innerHTML = lines.join('') + mlines.join('');
 }
+/* edit dock (Orbit, Walk, Move, Measure, Views, Lighting) and stage chips (Grid, Sizes, Distance, units) */
+const ED = { mode:'move', grid:true, sizes:false, dist:true, ft:false, mA:null, mB:null, light:0, view:0 }, FT = .3048, v3b = new T.Vector3();
+const ftin = m => { const i = Math.round(m / .0254); return `${Math.floor(i / 12)}′${i % 12}″`; };
+function fmtLen(m) { return ED.ft ? ftin(m) : m < 1 ? Math.round(m * 1000) + ' mm' : m.toFixed(2) + ' m'; }
+function fmtSize(w, d) { return ED.ft ? `${ftin(w / 1000)} × ${ftin(d / 1000)}` : `${Math.round(w)} × ${Math.round(d)} mm`; }
+const VIEWS = ['Corner', 'Top', 'Front', 'Side'], LIGHTS = ['Day', 'Evening', 'Night'];
+function edView(i) {
+  ED.view = i; edMeasure(); const b = edBox, c = new T.Vector3((b.x0 + b.x1) / 2, 0, (b.z0 + b.z1) / 2), d = Math.max(b.x1 - b.x0, b.z1 - b.z0);
+  ctl3.target.copy(c);
+  if (i === 1) cam3.position.set(c.x, d * 1.5, c.z + d * .55);
+  else if (i === 2) cam3.position.set(c.x, d * .55, c.z + d * 1.15);
+  else if (i === 3) cam3.position.set(c.x + d * 1.15, d * .6, c.z);
+  else cam3.position.set(c.x - d * .55, d * .95, c.z + d * .75);
+  ctl3.update(); edChips();
+}
+function edLight(i) {
+  ED.light = i; const P = [[.8, 0xffffff, 2, 0xfff3e2, .9, '#f1ede6'], [.45, 0xffd9b0, 1.3, 0xffa860, .8, '#e8d6c2'], [.12, 0x8090b0, .05, 0x8090b0, .55, '#2a2c31']][i];
+  hemi.intensity = P[0]; hemi.color.set(P[1]); sun.intensity = P[2]; sun.color.set(P[3]); R.toneMappingExposure = P[4];
+  if (view !== 'walk') { scene.background.set(P[5]); ground.material.color.set(['#e6e0d6', '#d8c6b1', '#34363b'][i]); }
+  placeLamps(view === 'walk' || i > 0); if (i === 1) lamps.forEach(l => l.intensity && (l.intensity = 1.6)); if (i === 2) lamps.forEach(l => l.intensity && (l.intensity = 5));
+  document.body.classList.toggle('ednight', view === 'edit' && i === 2); edChips();
+}
+function measurePick(id) { if (!id) ED.mA = ED.mB = null; else if (!ED.mA || ED.mB) { ED.mA = id; ED.mB = null; } else if (id !== ED.mA) ED.mB = id; ED.dist = true; edChips(); }
+function edChips() {
+  $$('[data-mode]').forEach(b => { const m = b.dataset.mode; if (m === 'orbit' || m === 'move' || m === 'measure') b.setAttribute('aria-pressed', ED.mode === m); });
+  $('[data-mode=views] span').textContent = VIEWS[ED.view]; $('[data-mode=light] span').textContent = LIGHTS[ED.light];
+  for (const k of ['grid', 'sizes', 'dist']) $(`[data-chip=${k}]`).setAttribute('aria-pressed', ED[k]);
+  $('[data-chip=unit]').textContent = ED.ft ? 'ft' : 'm'; gGrid.visible = ED.grid; edDraw.last = null;
+  if (view === 'edit') { const it = sel && sel.k === 'item' && D.items.find(i => i.id === sel.id); if (it) edBar(); }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-mode],[data-chip]'); if (!t) return;
+  const m = t.dataset.mode, c = t.dataset.chip;
+  if (m === 'orbit' || m === 'move') ED.mode = m;
+  else if (m === 'measure') { ED.mode = ED.mode === 'measure' ? 'move' : 'measure'; if (ED.mode === 'measure') { sel = null; helpers(); ui(); } }
+  else if (m === 'walk') { setView('walk'); return; }
+  else if (m === 'views') return edView((ED.view + 1) % VIEWS.length);
+  else if (m === 'light') return edLight((ED.light + 1) % LIGHTS.length);
+  else if (m === 'add') { document.body.classList.remove('edmax'); $('[data-tab=furn]').click(); $('.panel').scrollIntoView({ behavior:'smooth' }); return; }
+  else if (c === 'unit') ED.ft = !ED.ft;
+  else if (c) ED[c] = !ED[c];
+  edChips();
+});
 function edBar() {
   const it = sel && sel.k === 'item' && D.items.find(i => i.id === sel.id), g = it && cache.get(it.id), c = g && g.userData.c;
-  $('#edBar').hidden = !it; $('#edAdd').hidden = !!it; if (!it) { $('#edSize').hidden = true; return; }
+  $('#edBar').hidden = !it; $('#edChips').hidden = !!it; if (!it) { $('#edSize').hidden = true; return; }
   const sz = it.sz || [c.w, c.d, c.h];
-  $('#edName').textContent = it.name; $('#edDims').textContent = `${sz[0]} × ${sz[1]} mm`; $('#edRot').textContent = `${Math.round(it.rot || 0)}°`;
+  $('#edName').textContent = it.name; $('#edDims').textContent = fmtSize(sz[0], sz[1]); $('#edRot').textContent = `${Math.round(it.rot || 0)}°`;
   if ($('#edSize').hidden) { $('#edW').value = sz[0]; $('#edD').value = sz[1]; $('#edH').value = sz[2]; }
   edArPrep(it, g);
 }
@@ -426,11 +492,11 @@ function edFrame() { const it = D.items.find(i => i.id === sel?.id), g = it && c
   ctl3.target.copy(c); cam3.position.set(c.x, c.y + r * .8, c.z + r); ctl3.update(); }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-tag],[data-ed]'); if (!t) return;
-  if (t.dataset.tag) { sel = { k:'item', id:t.dataset.tag }; helpers(); ui(); return; }
+  if (t.dataset.tag) { if (ED.mode === 'measure') return measurePick(t.dataset.tag); sel = { k:'item', id:t.dataset.tag }; helpers(); ui(); return; }
   const it = D.items.find(i => i.id === sel?.id);
   switch (t.dataset.ed) {
     case 'undo': undo(); break; case 'redo': redoStep(); break;
-    case 'view': edCamera(); break;
+    case 'view': edView(0); break;
     case 'help': $('#edHelp').hidden = !$('#edHelp').hidden; break;
     case 'full': document.body.classList.toggle('edmax'); t.setAttribute('aria-pressed', document.body.classList.contains('edmax')); setTimeout(size, 50); break;
     case 'add': document.body.classList.remove('edmax'); $('[data-tab=furn]').click(); $('.panel').scrollIntoView({ behavior:'smooth' }); break;
@@ -457,6 +523,7 @@ const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platfor
 let usdzX = null, arJob = 0;
 async function usdzURL(obj, wall) {
   if (!usdzX) usdzX = new (await import('three/addons/exporters/USDZExporter.js')).USDZExporter();
+  obj.updateMatrixWorld(true); // exporter reads matrixWorld (scale, recentring)
   const data = await usdzX.parse(obj, { quickLookCompatible:true, maxTextureSize:1024, ar:{ anchoring:{ type:'plane' }, planeAnchoring:{ alignment: wall ? 'vertical' : 'horizontal' } } });
   return URL.createObjectURL(new Blob([data], { type:'model/vnd.usdz+zip' }));
 }

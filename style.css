@@ -175,18 +175,37 @@ a.btn[aria-disabled=true] { pointer-events: none; background: var(--color-paper-
 .tag[aria-pressed=true] { background: var(--color-ink); color: var(--color-paper); box-shadow: var(--shadow-card); border-color: var(--color-ink); }
 .edside { position: absolute; right: var(--space-sm); top: 50%; translate: 0 -50%; display: grid; gap: var(--space-2xs); padding: var(--space-2xs); background: var(--color-card); box-shadow: var(--shadow-card); border-radius: 2px; }
 .edside button, .edbtns button, .edbtns .btn { min-height: 40px; min-width: 40px; padding: 0 var(--space-xs); border-color: transparent; }
-.edside svg, .edbtns svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.edside svg, .edbtns svg, .eddock svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .edhelp { position: absolute; right: 72px; top: 50%; translate: 0 -50%; max-width: 16rem; background: var(--color-card); box-shadow: var(--shadow-card); padding: var(--space-sm); font-size: var(--text-sm); border-radius: 2px; }
-.edbar { position: absolute; left: var(--space-sm); right: var(--space-sm); bottom: var(--space-sm); display: grid; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); background: var(--fibre) 0 0 / 220px, linear-gradient(160deg, var(--card-lit), var(--color-card) 55%, var(--card-shade)); box-shadow: var(--shadow-card), inset 1px 1px 0 var(--lit); border-radius: 2px; }
+.edbar { position: absolute; left: var(--space-sm); right: var(--space-sm); top: var(--ed-top, 4rem); max-height: calc(100% - var(--ed-top, 4rem) - 5.5rem); overflow: auto; display: grid; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); background: var(--fibre) 0 0 / 220px, linear-gradient(160deg, var(--card-lit), var(--color-card) 55%, var(--card-shade)); box-shadow: var(--shadow-card), inset 1px 1px 0 var(--lit); border-radius: 2px; }
 .edinfo { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
 .edinfo b { font: var(--serif-small) var(--text-lg)/1.2 var(--font-display); color: var(--color-ink); }
 .edbtns { display: flex; flex-wrap: wrap; gap: var(--space-2xs); border-top: var(--rule-hair) solid var(--color-rule); padding-top: var(--space-xs); }
 .edbtns button span { font-size: var(--text-sm); }
 .edsize { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); }
-.edadd { position: absolute; right: var(--space-sm); bottom: var(--space-sm); background: var(--color-ink); color: var(--color-paper); }
-.edadd:hover { background: var(--color-ink-2); }
+.edchips { position: absolute; left: var(--space-sm); top: var(--ed-top, 4rem); display: flex; gap: var(--space-2xs); padding: var(--space-2xs); background: var(--color-card); box-shadow: var(--shadow-card); border-radius: 2px; }
+.edchips button { min-height: 36px; padding: 0 var(--space-sm); font-size: var(--text-xs); border-color: transparent; }
+.eddock { position: absolute; left: 50%; bottom: var(--space-sm); translate: -50% 0; display: flex; gap: var(--space-2xs); padding: var(--space-2xs); max-width: calc(100% - 2 * var(--space-sm)); background: var(--color-card); box-shadow: var(--shadow-card); border-radius: 2px; }
+.eddock button { display: grid; justify-items: center; align-content: center; gap: var(--space-3xs); min-width: 46px; min-height: 52px; padding: var(--space-2xs) var(--space-xs); font-size: var(--text-xs); border-color: transparent; }
+.eddock button[aria-pressed=true] { background: var(--color-ink); color: var(--color-paper); box-shadow: none; }
+.edtip { position: absolute; left: 50%; bottom: calc(var(--space-sm) + 4.5rem); translate: -50% 0; margin: 0; padding: var(--space-2xs) var(--space-sm); font-size: var(--text-sm); background: var(--color-card); box-shadow: var(--shadow-card); border-radius: 2px; white-space: nowrap; }
+#edLines .ml { stroke: var(--color-accent); stroke-width: 2.5; fill: var(--color-accent); }
+#edRule .meas { padding: var(--space-2xs) var(--space-sm); font-size: var(--text-sm); background: var(--color-ink); color: var(--color-paper); border-radius: 2px; }
+body.ednight #edLines { stroke: var(--color-paper); fill: var(--color-paper); }
+@media (max-width: 26rem) { .eddock button { min-width: 0; padding: var(--space-2xs); } }
 body.edmax .stage { position: fixed; inset: 0; margin: 0; height: auto; z-index: var(--z-modal); border-radius: 0; }
 @media (min-width: 60rem) { .edbar { left: 50%; right: auto; translate: -50% 0; min-width: 28rem; } }
 
 /* edit view: the side bar carries undo and help, so the general undo and status line step aside */
 body.editing #undo, body.editing .tools .status { display: none; }
+body.editing .tools button { min-height: 36px; padding: 0 var(--space-xs); font-size: var(--text-xs); }
+.edside { top: calc(var(--ed-top, 4rem) + 3.5rem); translate: 0 0; }
+.edhelp { top: calc(var(--ed-top, 4rem) + 3.5rem); translate: 0 0; }
+@media (max-width: 60rem) { body.editing .stage { height: calc(100svh - 11rem); } }
+#edRule .meas { z-index: 3; }
+.eddock button:not([aria-pressed=true]):hover { background: var(--color-paper-2); color: var(--color-ink); }
+.edbar, .edchips, .eddock, .edside, .edhelp, .edtip { z-index: 4; }
+/* the side bar keeps its own column so undo stays reachable while a piece is open */
+.edbar { right: calc(var(--space-sm) * 2 + 3.25rem); }
+.edside { top: var(--ed-top, 4rem); }
+@media (min-width: 60rem) { .edbar { right: auto; } }
