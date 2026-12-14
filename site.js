@@ -19,10 +19,12 @@ document.querySelectorAll('.words').forEach(h => {
   walk(h);
 });
 // Contact buttons: WhatsApp with the job filled in, call, email; a plain note until the details are set
-document.querySelectorAll('[data-contact]').forEach(a => {
+function contactLink(a) {
   const k = a.dataset.contact, job = a.dataset.job || '', v = IFIX[k];
   if (!v) { a.setAttribute('aria-disabled', 'true'); a.removeAttribute('href'); const s = a.querySelector('span'); if (s) s.textContent = s.dataset.soon || 'Details coming soon'; return; }
-  a.href = k === 'whatsapp' ? `https://wa.me/${v}?text=${encodeURIComponent('Hi I.Fixify, I need help with ' + (job || 'my home') + '.')}` : k === 'phone' ? `tel:+${v}` : `mailto:${v}?subject=${encodeURIComponent((job || 'Enquiry') + ' · I.Fixify')}`;
+  a.href = k === 'whatsapp' ? `https://wa.me/${v}?text=${encodeURIComponent(a.dataset.msg || 'Hi I.Fixify, I need help with ' + (job || 'my home') + '.')}` : k === 'phone' ? `tel:+${v}` : `mailto:${v}?subject=${encodeURIComponent((job || 'Enquiry') + ' · I.Fixify')}`;
   if (k === 'whatsapp') { a.target = '_blank'; a.rel = 'noopener'; }
-});
+}
+window.contactLink = contactLink;
+document.querySelectorAll('[data-contact]').forEach(contactLink);
 document.querySelectorAll('[data-contact-text]').forEach(e => { const v = IFIX[e.dataset.contactText]; if (v) e.textContent = e.dataset.contactText === 'email' ? v : '+' + v; });
