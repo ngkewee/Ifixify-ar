@@ -81,7 +81,8 @@
   try { const off = (sessionStorage.getItem('ifix-off') || '').split('-'); keys.forEach(i => { if (off.includes(i.dataset.k)) i.checked = false; }); sessionStorage.removeItem('ifix-off'); } catch { /* as above */ }
   form.addEventListener('change', () => { try { const l = JSON.parse(sessionStorage.getItem('ifix-list')) || []; sessionStorage.setItem('ifix-list', JSON.stringify(l.filter(k => keys.some(i => i.checked && i.dataset.k === k)))); } catch { /* as above */ } });
   // Links such as handymen.html#job-tap-door arrive with those jobs picked
-  const fromLink = () => { if (location.hash === '#urgent') { const u = form.querySelector('[data-k=urgent]'); if (!u.checked) u.click(); scrollTo(0, 0); return; } const want = location.hash.slice(1).split('-'); if (want.shift() !== 'job') return; [...form.job].forEach(i => { if (want.includes(i.dataset.k)) i.checked = true; }); write(); };
+  const fromLink = () => { if (location.hash === '#urgent') { const u = form.querySelector('[data-k=urgent]'); if (!u.checked) u.click(); scrollTo(0, 0); return; }
+    if (location.hash === '#call') { form.querySelector('[data-k=call]').checked = true; write(); document.getElementById('callee').scrollIntoView({ block: 'center' }); form.callee.focus({ preventScroll: true }); history.replaceState(null, '', location.pathname); return; } const want = location.hash.slice(1).split('-'); if (want.shift() !== 'job') return; [...form.job].forEach(i => { if (want.includes(i.dataset.k)) i.checked = true; }); write(); };
   addEventListener('hashchange', fromLink); fromLink();
   form.addEventListener('input', write); form.addEventListener('change', write); form.addEventListener('submit', e => e.preventDefault()); write(); addEventListener('load', loadPhotos);
   new IntersectionObserver(([e]) => bar.classList.toggle('away', e.isIntersecting || e.boundingClientRect.top < 0)).observe(document.querySelector('.msg'));

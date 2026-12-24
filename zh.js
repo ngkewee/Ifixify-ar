@@ -275,6 +275,7 @@ guidance, checked 24 December 2026.|的指引，2026 年 12 月 24 日查阅。
 Not on the list?|没有您的问题？
 Describe it and add a photo. We will tell you what it needs.|描述一下，加张照片，我们会告诉您怎么处理。
 Find a handyman for your list|为您的清单找师傅
+Rather talk? Ask us to call you|想用讲的？请我们打给您
 Do this first|请先这样做
 Water:|水：
 close the main valve, usually by the water meter outside your door.|关掉总水阀，通常在门外的水表旁。

@@ -193,7 +193,7 @@ WHO = [('Handyman', P + 'fix-wall.jpg', 'Mounting, doors, locks, hinges, curtain
        ('Renovation contractor', P + 'plaster.jpg', 'Hacking, wet-area floors and full renovations. For an HDB flat, they must be in HDB’s Directory of Renovation Contractors.')]
 page('handymen.html', 'Find a handyman in Singapore · I.Fixify', 'Tell I.Fixify what needs fixing. Pick your jobs, home and timing, and send it as one message. See which jobs need a licensed electrician or plumber.',
 f"""<section class="top job" id="job"><div class="wrap">
-  <h1>Find a handyman for your list</h1>
+  <div class="opening"><h1>Find a handyman for your list</h1><a class="btn line" href="#call">Rather talk? Ask us to call you</a></div>
   <form id="jobForm">
     <div class="first" id="first" hidden><h2>Do this first</h2><ul><li><b>Water:</b> close the main valve, usually by the water meter outside your door.</li><li><b>Power:</b> switch it off at the board. Do not touch anything wet.</li><li><b>Gas or fire:</b> leave the home. Call <a href="tel:18007521800">SP Group 1800 752 1800</a> for gas or <a href="tel:995">995</a> for fire.</li></ul><p>Then send us your message. It will say it is urgent.</p><a class="btn dark" data-contact="phone" hidden>Call us</a></div>
     <fieldset><legend>What needs fixing? <small>Pick as many as you like</small></legend><div class="opts">{chips('job', 'checkbox', JOBS)}</div></fieldset>
