@@ -128,7 +128,7 @@ f"""<section class="hero" id="home">
 
 <section class="list"><div class="wrap">
   <div><h2>Send the whole list at once</h2><p>Most homes have more than one thing waiting. Pick every job, say where you live and when you are free, and it becomes one message.</p>{ask('', 'Make my list', 'btn yel')}</div>
-  <div class="bubble" id="demo"><p>Hi I.Fixify, I need help with:</p><ul><li>TV, shelf or curtain track</li><li>Door or lock</li><li>Dripping tap</li></ul><p>Home: HDB flat, Tengah<br>When: Saturday, morning</p><p>I’ll send 2 photos next.</p></div>
+  <div class="bubble" id="demo"><p>Hi I.Fixify, I need help with:</p><ul><li>TV, shelf or curtain track</li><li>Door or lock</li><li>Dripping tap</li></ul><p>Where: HDB flat, Tengah<br>When: Saturday, morning</p><p>I’ll send 2 photos next.</p></div>
 </div></section>
 
 <section class="kits"><div class="wrap">
@@ -184,8 +184,9 @@ f"""<section class="top job" id="job"><div class="wrap">
   <h1>Find a handyman for your list</h1>
   <form id="jobForm">
     <fieldset><legend>What needs fixing? <small>Pick as many as you like</small></legend><div class="opts">{chips('job', 'checkbox', JOBS)}</div></fieldset>
-    <fieldset><legend>Your home</legend><div class="opts">{chips('home', 'radio', [('', 'HDB flat'), ('', 'Condo'), ('', 'Landed house')])}</div><label class="field"><span>Town or estate</span><input type="text" name="town" autocomplete="address-level2" maxlength="60"></label></fieldset>
-    <fieldset><legend>When suits you?</legend><div class="opts" id="days">{chips('day', 'checkbox', [('urgent', 'Today, it’s urgent'), ('any', 'Any day')])}</div><p class="sub" id="timesLabel">Time of day</p><div class="opts" role="group" aria-labelledby="timesLabel">{chips('time', 'checkbox', [('', t) for t in TIMES])}</div><p class="hint">Pick every slot that works. We confirm the visit with you.</p></fieldset>
+    <fieldset><legend>Where is it?</legend><div class="opts">{chips('home', 'radio', [('', 'HDB flat'), ('', 'Condo'), ('', 'Landed house'), ('', 'Shop'), ('', 'Office'), ('', 'Other place')])}</div><label class="field"><span>Town or estate</span><input type="text" name="town" autocomplete="address-level2" maxlength="60"></label><p class="hint">More than one address? List them under “Anything else”.</p></fieldset>
+    <fieldset><legend>When suits you?</legend><div class="opts" id="days">{chips('day', 'checkbox', [('urgent', 'Today, it’s urgent'), ('any', 'Any day')])}</div><label class="field date"><span>Or a later date</span><input type="date" name="later" id="later" aria-describedby="laterNote"></label><p class="hint" id="laterNote" role="status"></p><p class="sub" id="timesLabel">Time of day</p><div class="opts" role="group" aria-labelledby="timesLabel">{chips('time', 'checkbox', [('', t) for t in TIMES])}</div><p class="hint">Pick every slot that works. We confirm the visit with you.</p></fieldset>
+    <fieldset><legend>Who opens the door? <small>Optional</small></legend><div class="opts">{chips('door', 'radio', [('me', 'I will'), ('', 'Family member'), ('', 'Tenant'), ('', 'Helper or staff')])}</div><label class="field" id="contact" hidden><span>Their name and phone number</span><input type="text" name="contact" autocomplete="off" maxlength="80"></label><label class="field"><span>Getting in</span><input type="text" name="access" autocomplete="off" maxlength="120" aria-describedby="accessNote"></label><p class="hint" id="accessNote">Such as visitor registration, parking, or more time to reach the door.</p></fieldset>
     <fieldset><legend>Photos <small>Optional, up to 6</small></legend><ul class="shots" id="shots"></ul><label class="btn line file"><input type="file" id="photos" accept="image/*" multiple><span>Add photos</span></label><p class="hint" id="photoNote" role="status">One close up and one from further back helps most.</p></fieldset>
     <fieldset><legend>What matters to you? <small>Optional</small></legend><div class="opts">{chips('care', 'checkbox', CARE)}</div></fieldset>
     <label class="field"><span>Anything else</span><textarea name="note" rows="3" maxlength="400"></textarea></label>

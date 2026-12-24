@@ -12,17 +12,25 @@
     const c = any.cloneNode(true), text = d.toLocaleDateString('en-SG', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
     c.querySelector('input').value = text; delete c.querySelector('input').dataset.k; c.querySelector('span').textContent = text; any.before(c);
   }
+  // A date beyond those seven, for keys, holidays or a planned job
+  const later = form.later, iso = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10), ahead = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+  later.min = ahead(1); later.max = ahead(365);
+  const laterText = () => { if (!later.value || !later.validity.valid) return ''; const [y, m, d] = later.value.split('-'); return new Date(y, m - 1, d).toLocaleDateString('en-SG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replace(',', ''); };
+  later.addEventListener('change', () => { if (laterText()) days.querySelectorAll('[data-k]').forEach(i => { i.checked = false; }); });
   days.addEventListener('change', e => { // urgent and any day each stand alone
-    const alone = i => !!i.dataset.k; if (!e.target.checked) return;
+    const alone = i => !!i.dataset.k; if (!e.target.checked) return; if (alone(e.target)) later.value = '';
     days.querySelectorAll('input').forEach(i => { if (i !== e.target && (alone(i) || alone(e.target))) i.checked = false; });
   });
 
   function write() {
     const jobs = all('job'), home = [all('home')[0], form.town.value.trim()].filter(Boolean).join(', '), care = all('care'), text = form.note.value.trim(), n = files.length;
-    const when = [all('day').join(' or '), all('time').join(' or ').toLowerCase()].filter(Boolean).join(', ');
+    const when = [[...all('day'), laterText()].filter(Boolean).join(' or '), all('time').join(' or ').toLowerCase()].filter(Boolean).join(', ');
+    const who = form.querySelector('[name=door]:checked'), other = who && !who.dataset.k, person = other ? form.contact.value.trim() : '', access = form.access.value.trim();
+    document.getElementById('contact').hidden = !other;
+    document.getElementById('laterNote').textContent = later.value && !later.validity.valid ? 'Pick a date from tomorrow, up to a year ahead.' : '';
     out.textContent = [
       jobs.length ? 'Hi I.Fixify, I need help with:\n' + jobs.map(j => '• ' + j).join('\n') : 'Hi I.Fixify, I need help with something at home.',
-      [home && 'Home: ' + home, when && 'When: ' + when, care.length && 'Matters to me: ' + care.join(', ')].filter(Boolean).join('\n'),
+      [home && 'Where: ' + home, when && 'When: ' + when, who && 'Opening the door: ' + (other ? who.value.toLowerCase() + (person && ', ' + person) : 'me'), access && 'Getting in: ' + access, care.length && 'Matters to me: ' + care.join(', ')].filter(Boolean).join('\n'),
       text, n ? `I’ll send ${n} photo${n === 1 ? '' : 's'} next.` : 'I’ll send photos next.'].filter(Boolean).join('\n\n');
     document.getElementById('jobCount').textContent = jobs.length ? `${jobs.length} job${jobs.length === 1 ? '' : 's'} picked` : 'Pick a job';
     try { sessionStorage.setItem('ifix-job', JSON.stringify([...new FormData(form)].filter(([, v]) => typeof v === 'string'))); } catch { /* storage blocked: the form lasts until the page closes */ }
@@ -58,7 +66,7 @@
   });
 
   // Put back what was filled in earlier in this visit
-  try { (JSON.parse(sessionStorage.getItem('ifix-job')) || []).forEach(([n, v]) => { const c = [...form.querySelectorAll(`[name=${n}]`)].find(i => i.value === v && /radio|checkbox/.test(i.type)); if (c) c.checked = true; else if (/town|note/.test(n)) form[n].value = v; }); } catch { /* as above */ }
+  try { (JSON.parse(sessionStorage.getItem('ifix-job')) || []).forEach(([n, v]) => { const c = [...form.querySelectorAll(`[name=${n}]`)].find(i => i.value === v && /radio|checkbox/.test(i.type)); if (c) c.checked = true; else if (/town|note|later|contact|access/.test(n)) form[n].value = v; }); } catch { /* as above */ }
   // Jobs taken off the list on the home page come off here too, and the other way round
   const keys = [...form.job];
   try { const off = (sessionStorage.getItem('ifix-off') || '').split('-'); keys.forEach(i => { if (off.includes(i.dataset.k)) i.checked = false; }); sessionStorage.removeItem('ifix-off'); } catch { /* as above */ }
