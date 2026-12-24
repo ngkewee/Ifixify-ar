@@ -13,7 +13,8 @@
     const big = new Image(); big.src = 'assets/home/home-3200.webp'; big.alt = ''; big.className = 'big';
     big.decode().then(() => pic.after(big), () => { sharp = false; });
   }
-  function show(k, focus = true) {
+  function show(k) {
+    if (location.hash !== '#' + k) history[now ? 'replaceState' : 'pushState'](null, '', '#' + k); // so the phone's back button returns to the whole home
     now = k; const f = F[k]; sharpen(); aim();
     $('aName').textContent = f.n; $('aCheck').textContent = f.c; $('aWait').textContent = f.w; $('aWho').textContent = f.who;
     $('aAsk').href = `handymen.html#job-${k}`;
@@ -22,17 +23,20 @@
     house.querySelectorAll('.spot').forEach(s => s.classList.toggle('on', s.dataset.f === k));
     const top = house.getBoundingClientRect().top;
     if (top < 60 || top > innerHeight * .5) scrollTo({ top: Math.max(0, scrollY + top - 76), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    if (focus) $('aName').focus({ preventScroll: true });
+    $('aName').focus({ preventScroll: true });
   }
+  const leave = () => { history.replaceState(null, '', location.pathname); shut(); };
   function shut() {
     now = null; aim(); hero.classList.remove('is-open'); pick.hidden = false; answer.hidden = true;
     house.querySelectorAll('.on').forEach(s => s.classList.remove('on'));
     if (from) from.focus({ preventScroll: true });
   }
-  hero.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { from = b; show(b.dataset.f); } else if (now && e.target.closest('#house')) shut(); });
-  $('back').addEventListener('click', shut);
+  hero.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { from = b; show(b.dataset.f); } else if (now && e.target.closest('#house')) leave(); });
+  $('back').addEventListener('click', leave);
   $('aNext').addEventListener('click', () => show(keys[(keys.indexOf(now) + 1) % keys.length]));
-  addEventListener('keydown', e => { if (e.key === 'Escape' && now) shut(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && now) leave(); });
+  const fromLink = () => { const k = location.hash.slice(1); if (F[k]) { if (k !== now) show(k); } else if (now) shut(); };
+  addEventListener('popstate', fromLink); addEventListener('hashchange', fromLink); fromLink();
   addEventListener('resize', aim);
 
   // What we fix: the photo follows the job you point at

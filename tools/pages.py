@@ -189,8 +189,9 @@ f"""<section class="top job" id="job"><div class="wrap">
     <fieldset><legend>What matters to you? <small>Optional</small></legend><div class="opts">{chips('care', 'checkbox', CARE)}</div></fieldset>
     <label class="field"><span>Anything else</span><textarea name="note" rows="3" maxlength="400"></textarea></label>
   </form>
-  <aside class="msg" aria-label="Your message"><h2>Your message</h2><pre id="jobText" aria-live="polite"></pre><div class="send" data-send="jobText"></div></aside>
+  <aside class="msg" id="message" aria-label="Your message"><h2>Your message</h2><pre id="jobText" aria-live="polite"></pre><div class="send" data-send="jobText"></div></aside>
 </div></section>
+<a class="jobbar" id="jobBar" href="#message"><b id="jobCount"></b><span>See my message</span></a>
 <section class="team" id="team" hidden><div class="wrap"><h2>Our handymen</h2><div class="chips" id="teamFilter" role="group" aria-label="Show handymen who"></div><ul id="teamList"></ul><p id="teamNone" hidden>No one matches all of that. Take one filter off, or send your message above and we will find someone.</p></div></section>
 <section class="who"><div class="wrap"><div class="head"><h2>Who may fix what</h2><p>Some jobs in Singapore need a licence. We do the handyman work and bring in the licensed trade when a job needs one.</p></div>
 <ul>{''.join(f'<li>{img(im)}<div><h3>{t}</h3><p>{d}</p></div></li>' for t, im, d in WHO)}</ul>
