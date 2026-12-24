@@ -32,4 +32,14 @@ document.querySelectorAll('[data-send]').forEach(box => {
   add('Copy message', IFIX.whatsapp || IFIX.email ? 'btn line' : 'btn yel', copy);
   if (!IFIX.whatsapp && !IFIX.email) note.textContent = 'Our WhatsApp line opens soon. Copy your message to keep it ready.';
   box.append(note);
+  // Photos cannot travel inside a WhatsApp or email link, so they go second: the phone's share sheet, or by hand
+  if (box.dataset.send !== 'jobText') return;
+  let files = [];
+  const share = add('Then send the photos', 'btn line', async () => { try { await navigator.share({ files }); } catch (e) { if (e.name !== 'AbortError') note.textContent = 'Your phone could not share them. Add the photos in the chat instead.'; } });
+  box.append(note); share.hidden = true;
+  document.addEventListener('ifix-photos', e => {
+    files = e.detail; const can = files.length && navigator.canShare && navigator.canShare({ files });
+    share.hidden = !(can && (IFIX.whatsapp || IFIX.email));
+    if (IFIX.whatsapp || IFIX.email) note.textContent = !files.length ? '' : can ? 'Send the message first. Then send the photos to the same chat.' : 'Send the message first, then add your photos in the chat.';
+  });
 });

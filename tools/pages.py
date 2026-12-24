@@ -111,9 +111,10 @@ f"""<section class="hero" id="home">
     <div class="house" id="house"><div class="cam">{img('assets/home/home-1600.webp', 'Cutaway of a home with ten things to fix: a stained kitchen ceiling, mould, a dripping aircon, a tap, a toilet, a floor trap, a tripped power board, a crooked TV, a sagging door and lifting tiles', 1600, 1166, False, ' srcset="assets/home/home-900.webp 900w, assets/home/home-1600.webp 1600w" sizes="(min-width:64rem) 62vw, 100vw" fetchpriority=high')}{spots}</div></div>
     <div class="side">
       <ul class="pick" id="pick">{''.join(f'<li><button type="button" data-f="{f[0]}">{f[2]}</button></li>' for f in FAULTS)}<li><a href="handymen.html#job">Something else</a></li></ul>
+      <a class="btn dark tray" id="tray" href="handymen.html#job" hidden></a>
       <div class="answer" id="answer" hidden><button type="button" class="back" id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Whole home</button>
         <h2 tabindex="-1" id="aName"></h2><dl><dt>Check first</dt><dd id="aCheck"></dd><dt>Can it wait?</dt><dd id="aWait"></dd><dt>Who fixes it</dt><dd id="aWho"></dd></dl>
-        <p class="acts"><a class="btn dark" id="aAsk" href="handymen.html#job">Ask us to fix it</a><button type="button" class="btn line" id="aNext">Next problem</button></p></div>
+        <p class="acts"><a class="btn dark" id="aAsk" href="handymen.html#job">Ask us to fix it</a><button type="button" class="btn line" id="aAdd" aria-pressed="false">Add to my list</button><button type="button" class="back" id="aNext">Next problem</button></p></div>
     </div>
   </div>
 </section>
@@ -127,7 +128,7 @@ f"""<section class="hero" id="home">
 
 <section class="list"><div class="wrap">
   <div><h2>Send the whole list at once</h2><p>Most homes have more than one thing waiting. Pick every job, say where you live and when you are free, and it becomes one message.</p>{ask('', 'Make my list', 'btn yel')}</div>
-  <div class="bubble" id="demo"><p>Hi I.Fixify, I need help with:</p><ul><li>TV, shelf or curtain track</li><li>Door or lock</li><li>Dripping tap</li></ul><p>Home: HDB flat, Tengah<br>When: This weekend</p><p>I’ll send photos next.</p></div>
+  <div class="bubble" id="demo"><p>Hi I.Fixify, I need help with:</p><ul><li>TV, shelf or curtain track</li><li>Door or lock</li><li>Dripping tap</li></ul><p>Home: HDB flat, Tengah<br>When: Saturday, morning</p><p>I’ll send 2 photos next.</p></div>
 </div></section>
 
 <section class="kits"><div class="wrap">
@@ -172,7 +173,7 @@ f"""<section class="top shop"><div class="wrap"><h1>Handyman supplies for small 
 """ + close('Rather we fix it?', 'Send the job and leave the tools to us.'), '<script src="store.js"></script>', img=G + 'flatlay.jpg')
 
 # ---------------- Find a handyman ----------------
-WHEN = ['Today, it’s urgent', 'This week', 'This weekend', 'No rush']
+TIMES = ['Morning', 'Afternoon', 'Evening']
 CARE = [('weekend', 'Works weekends'), ('licensed', 'Licensed trade'), ('mandarin', 'Speaks Mandarin'), ('malay', 'Speaks Malay'), ('tamil', 'Speaks Tamil'), ('seniors', 'Good with seniors')]
 def chips(name, kind, opts): return ''.join(f'<label class="chip"><input type="{kind}" name="{name}" value="{v}"{f" data-k={k}" if k else ""}><span>{v}</span></label>' for k, v in opts)
 WHO = [('Handyman', P + 'fix-wall.jpg', 'Mounting, doors, locks, hinges, curtain tracks and painting. Also replacing taps, mixers, shower heads and flushing parts, and clearing choked floor traps and toilets.'),
@@ -185,7 +186,8 @@ f"""<section class="top job" id="job"><div class="wrap">
   <form id="jobForm">
     <fieldset><legend>What needs fixing? <small>Pick as many as you like</small></legend><div class="opts">{chips('job', 'checkbox', JOBS)}</div></fieldset>
     <fieldset><legend>Your home</legend><div class="opts">{chips('home', 'radio', [('', 'HDB flat'), ('', 'Condo'), ('', 'Landed house')])}</div><label class="field"><span>Town or estate</span><input type="text" name="town" autocomplete="address-level2" maxlength="60"></label></fieldset>
-    <fieldset><legend>When suits you?</legend><div class="opts">{chips('when', 'radio', [('', w) for w in WHEN])}</div></fieldset>
+    <fieldset><legend>When suits you?</legend><div class="opts" id="days">{chips('day', 'checkbox', [('urgent', 'Today, it’s urgent'), ('any', 'Any day')])}</div><p class="sub" id="timesLabel">Time of day</p><div class="opts" role="group" aria-labelledby="timesLabel">{chips('time', 'checkbox', [('', t) for t in TIMES])}</div><p class="hint">Pick every slot that works. We confirm the visit with you.</p></fieldset>
+    <fieldset><legend>Photos <small>Optional, up to 6</small></legend><ul class="shots" id="shots"></ul><label class="btn line file"><input type="file" id="photos" accept="image/*" multiple><span>Add photos</span></label><p class="hint" id="photoNote" role="status">One close up and one from further back helps most.</p></fieldset>
     <fieldset><legend>What matters to you? <small>Optional</small></legend><div class="opts">{chips('care', 'checkbox', CARE)}</div></fieldset>
     <label class="field"><span>Anything else</span><textarea name="note" rows="3" maxlength="400"></textarea></label>
   </form>
