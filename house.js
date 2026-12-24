@@ -45,7 +45,7 @@
   $('back').addEventListener('click', leave);
   $('aNext').addEventListener('click', () => show(keys[(keys.indexOf(now) + 1) % keys.length]));
   addEventListener('keydown', e => { if (e.key === 'Escape' && now) leave(); });
-  $('aAdd').addEventListener('click', () => { list = list.includes(now) ? list.filter(k => k !== now) : [...list, now]; drawList(); });
+  $('aAdd').addEventListener('click', () => { if (list.includes(now)) try { sessionStorage.setItem('ifix-off', [sessionStorage.getItem('ifix-off'), now].filter(Boolean).join('-')); } catch { /* as above */ } list = list.includes(now) ? list.filter(k => k !== now) : [...list, now]; drawList(); });
   drawList();
   const fromLink = () => { const k = location.hash.slice(1); if (F[k]) { if (k !== now) show(k); } else if (now) shut(); };
   addEventListener('popstate', fromLink); addEventListener('hashchange', fromLink); fromLink();

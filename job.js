@@ -49,6 +49,10 @@
 
   // Put back what was filled in earlier in this visit
   try { (JSON.parse(sessionStorage.getItem('ifix-job')) || []).forEach(([n, v]) => { const c = [...form.querySelectorAll(`[name=${n}]`)].find(i => i.value === v && /radio|checkbox/.test(i.type)); if (c) c.checked = true; else if (/town|note/.test(n)) form[n].value = v; }); } catch { /* as above */ }
+  // Jobs taken off the list on the home page come off here too, and the other way round
+  const keys = [...form.job];
+  try { const off = (sessionStorage.getItem('ifix-off') || '').split('-'); keys.forEach(i => { if (off.includes(i.dataset.k)) i.checked = false; }); sessionStorage.removeItem('ifix-off'); } catch { /* as above */ }
+  form.addEventListener('change', () => { try { const l = JSON.parse(sessionStorage.getItem('ifix-list')) || []; sessionStorage.setItem('ifix-list', JSON.stringify(l.filter(k => keys.some(i => i.checked && i.dataset.k === k)))); } catch { /* as above */ } });
   // Links such as handymen.html#job-tap-door arrive with those jobs picked
   const fromLink = () => { const want = location.hash.slice(1).split('-'); if (want.shift() !== 'job') return; [...form.job].forEach(i => { if (want.includes(i.dataset.k)) i.checked = true; }); write(); };
   addEventListener('hashchange', fromLink); fromLink();

@@ -71,7 +71,7 @@ FAULTS = [
   'A tiler. The bed underneath has failed and has to be relaid.', ['masking', 'grout-pen'])]
 
 STEPS = [
- ('plan', 'Plan before you hack', ['List what must change and what would be nice. Fix the must-haves first.', 'Measure every room, or upload your floor plan and try layouts in 3D.', 'Decide on tiles, paint and carpentry before quotations, so every quote prices the same thing.']),
+ ('plan', 'Plan before you hack', ['List what must change and what would be nice. Fix the must-haves first.', 'Measure every room, including the door openings and the lift.', 'Decide on tiles, paint and carpentry before quotations, so every quote prices the same thing.']),
  ('budget', 'Set the budget', ['Get at least three itemised quotations for the same scope.', 'Keep money aside for surprises behind walls and under floors.', 'Spend on what is hard to redo later: waterproofing, wiring and plumbing.']),
  ('rules', 'Know the HDB rules', ['A permit is needed to hack or change any wall, replace wet-area floors, or replace the main door.', 'General works run Monday to Saturday, 9am to 6pm. Noisy works run Monday to Friday, 9am to 5pm. None on Sundays and public holidays.', 'In a new BTO flat, toilet wall and floor finishes stay for the first three years; you can tile over them.', 'The household shelter is never hacked or drilled. Condo owners: the management approves the works.']),
  ('hire', 'Hire and pay well', ['For an HDB flat the contractor must be in HDB’s Directory of Renovation Contractors.', 'Every item in the contract has a size, material and finish.', 'Pay by finished stage, never by date, and keep the last part until handover.', 'Get the warranty in writing.']),
@@ -138,8 +138,7 @@ f"""<section class="hero" id="home">
 
 <section class="reno"><div class="wrap">
   <figure>{img(P + 'kitchen-island.jpg', 'A pale kitchen with an island and wooden stools', 933, 1400)}</figure>
-  <div><h2>Renovating? Walk through it first</h2><p>Upload your floor plan, trace the walls, then lay floors, paint and furniture at real sizes and see it in 3D. It is free and saves on your phone or computer.</p><p class="acts"><a class="btn dark" href="plan.html">Open the 3D planner</a><a class="btn line" href="guide.html#renovating">Read the six steps</a></p>
-  <figure class="mini">{img('assets/plan-3d.jpg', 'A flat laid out in the 3D planner, seen from above', 720, 900)}</figure></div>
+  <div><h2>Renovating too? Plan it in six steps</h2><p>Budget, HDB rules, contractor, order of work and handover, in a list you can tick off as you go.</p><p class="acts"><a class="btn dark" href="guide.html#renovating">Open the six steps</a></p></div>
 </div></section>
 """ + close('Like it’s our own.', 'That is how we treat your home, from one loose hinge to a new kitchen.'),
 f'<script>window.FAULTS={data}</script><script src="house.js"></script>', cls='home')

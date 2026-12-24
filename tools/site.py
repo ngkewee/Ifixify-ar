@@ -3,7 +3,7 @@ import re, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LINKS = [('index.html', 'home', 'Home'), ('guide.html', 'guide', 'Fixing tips'), ('store.html', 'store', 'Store'), ('handymen.html', 'handymen', 'Find a handyman')]
 PAGE = {'index.html': 'home', 'guide.html': 'guide', 'store.html': 'store', 'handymen.html': 'handymen',
-        'visualise.html': 'tools', 'ar.html': 'tools', 'photo.html': 'tools', 'plan.html': 'tools'}
+        'visualise.html': 'tools', 'ar.html': 'tools', 'photo.html': 'tools'}
 MARK = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="mark-house" d="M6 19 20 7l14 12v14H6z" fill="none" stroke-width="3" stroke-linejoin="round"/><path class="mark-tick" d="m13 22 5 5 10-11" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 def head(p):
@@ -16,7 +16,7 @@ def head(p):
 FOOT = ('<!--site-foot--><footer class="foot site-foot">\n  <div class="container foot-grid">\n'
         '    <p class="foot-mark"><b>I<i>.</i>Fixify</b> Handyman repairs and renovation across Singapore.</p>\n'
         '    <nav aria-label="Site"><h2>I.Fixify</h2><a href="guide.html">Fixing tips</a><a href="store.html">Store</a><a href="handymen.html">Find a handyman</a><a data-contact="whatsapp" hidden>WhatsApp</a><a data-contact="phone" hidden>Call us</a><a data-contact="email" hidden>Email us</a></nav>\n'
-        '    <nav aria-label="Free tools"><h2>Free tools</h2><a href="plan.html">3D floor planner</a><a href="visualise.html">AR visualiser</a><a href="photo.html">Room photo</a></nav>\n'
+        '    <nav aria-label="Free tools"><h2>Free tools</h2><a href="visualise.html">AR visualiser</a><a href="photo.html">Room photo</a></nav>\n'
         '    <p class="note">Store and most tip photos were made with Higgsfield AI. 3D models by <a href="https://polyhaven.com">Poly Haven</a>, CC0. Other photos on <a href="https://unsplash.com">Unsplash</a> by Julie Molliver, Emmanuel Ikwuegbu, Barney Goodman, 99.films, Andrew Itaga, WE DO Interior Design &amp; Fit Out, Nha Chill, Franco Debartolo, Valentina Giarre, Kelly Sikkema, Markus Spiske, Saemi Kim, Bermix Studio, Jakob Owens, POOJAN THANEKAR, Sasun Bughdaryan and Lotus Design N Print.</p>\n'
         '  </div>\n</footer><!--/site-foot-->')
 
