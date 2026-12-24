@@ -1,7 +1,7 @@
 """Stamps the shared site header and footer into every page. Run: python3 tools/site.py"""
 import re, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-LINKS = [('./', 'home', 'Home'), ('guide.html', 'guide', 'Fixing tips'), ('store.html', 'store', 'Store'), ('handymen.html', 'handymen', 'Find a handyman')]
+LINKS = [('index.html', 'home', 'Home'), ('guide.html', 'guide', 'Fixing tips'), ('store.html', 'store', 'Store'), ('handymen.html', 'handymen', 'Find a handyman')]
 PAGE = {'index.html': 'home', 'guide.html': 'guide', 'store.html': 'store', 'handymen.html': 'handymen',
         'visualise.html': 'tools', 'ar.html': 'tools', 'photo.html': 'tools', 'plan.html': 'tools'}
 MARK = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="mark-house" d="M6 19 20 7l14 12v14H6z" fill="none" stroke-width="3" stroke-linejoin="round"/><path class="mark-tick" d="m13 22 5 5 10-11" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -9,7 +9,7 @@ MARK = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="mark-house" d="
 def head(p):
     links = ''.join(f'<a href="{h}"{" class=\"cta\"" if k == "handymen" else ""}{" aria-current=\"page\"" if k == PAGE[p] else ""}>{t}</a>' for h, k, t in LINKS)
     direct = '<a class="direct" data-contact="phone" hidden>Call us</a>'
-    return (f'<!--site-head--><a class="skip" href="#main">Skip to content</a>\n<header class="top site">\n  <a class="brand" href="./">{MARK}<div><b>I<i>.</i>Fixify</b><small>Handyman · Singapore</small></div></a>\n'
+    return (f'<!--site-head--><a class="skip" href="#main">Skip to content</a>\n<header class="top site">\n  <a class="brand" href="index.html">{MARK}<div><b>I<i>.</i>Fixify</b><small>Handyman · Singapore</small></div></a>\n'
             f'  <a class="help" href="handymen.html#job">Get help</a><button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu"><span>Menu</span></button>\n'
             f'  <nav id="site-menu" class="site-nav" aria-label="Main">{links}{direct}</nav>\n</header><!--/site-head-->')
 
