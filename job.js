@@ -29,7 +29,7 @@
     document.getElementById('contact').hidden = !other;
     document.getElementById('laterNote').textContent = later.value && !later.validity.valid ? 'Pick a date from tomorrow, up to a year ahead.' : '';
     out.textContent = [
-      jobs.length ? 'Hi I.Fixify, I need help with:\n' + jobs.map(j => '• ' + j).join('\n') : 'Hi I.Fixify, I need help with something at home.',
+      jobs.length ? 'Hi I.Fixify, I need help with:\n' + jobs.map(j => '• ' + j).join('\n') : 'Hi I.Fixify, I need help with a repair.',
       [home && 'Where: ' + home, when && 'When: ' + when, who && 'Opening the door: ' + (other ? who.value.toLowerCase() + (person && ', ' + person) : 'me'), access && 'Getting in: ' + access, care.length && 'Matters to me: ' + care.join(', ')].filter(Boolean).join('\n'),
       text, n ? `I’ll send ${n} photo${n === 1 ? '' : 's'} next.` : 'I’ll send photos next.'].filter(Boolean).join('\n\n');
     document.getElementById('jobCount').textContent = jobs.length ? `${jobs.length} job${jobs.length === 1 ? '' : 's'} picked` : 'Pick a job';
