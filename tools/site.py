@@ -10,7 +10,7 @@ def head(p):
     links = ''.join(f'<a href="{h}"{" class=\"cta\"" if k == "handymen" else ""}{" aria-current=\"page\"" if k == PAGE[p] else ""}>{t}</a>' for h, k, t in LINKS)
     direct = '<a class="direct" data-contact="phone" hidden>Call us</a>'
     return (f'<!--site-head--><a class="skip" href="#main">Skip to content</a>\n<header class="top site">\n  <a class="brand" href="index.html">{MARK}<div><b>I<i>.</i>Fixify</b><small>Handyman · Singapore</small></div></a>\n'
-            f'  <a class="help" href="handymen.html#job">Get help</a><button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu"><span>Menu</span></button>\n'
+            f'  <a class="help" href="handymen.html#job">Get help</a><button class="lang" type="button" id="lang" lang="zh-Hans">中文</button><button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu"><span>Menu</span></button>\n'
             f'  <nav id="site-menu" class="site-nav" aria-label="Main">{links}{direct}</nav>\n</header><!--/site-head-->')
 
 FOOT = ('<!--site-foot--><footer class="foot site-foot">\n  <div class="container foot-grid">\n'

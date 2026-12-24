@@ -400,4 +400,4 @@ main h1, main h2, main h3 { text-wrap: balance; }
   .words .w, [data-enter] > *, .p-hero .frame, .slides img, .dots i::after, .rail li, .stack .frame img, .band figure, .band figure img, body.menu-open .site-nav a, .reveal, .unveil { animation: none !important; }
   .index a, .index i, .tiles3 .frame, .tiles3 .frame img, .shelf .frame img, .rail .frame img, .tiles4 .frame img, .chips button, .jobs li, .pill, .fixes details::details-content, .fixes summary i, .fixes summary i::after { transition: none; }
 }
-[hidden], .site .help { display: none !important; }
+[hidden], .site .help, .site .lang { display: none !important; }

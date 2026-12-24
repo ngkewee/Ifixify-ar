@@ -22,6 +22,7 @@
     tray.hidden = !n || !!now; tray.href = 'handymen.html#job-' + list.join('-'); tray.textContent = n === 1 ? 'Ask us to fix 1 thing' : `Ask us to fix ${n} things`;
     hero.querySelectorAll('[data-f]').forEach(b => { const p = list.includes(b.dataset.f); b.classList.toggle('picked', p); const t = b.querySelector('.vh') || b; t.dataset.name ||= t.textContent; t.textContent = t.dataset.name; if (p && t !== b) t.textContent += ', on your list'; });
     try { sessionStorage.setItem('ifix-list', JSON.stringify(list)); } catch { /* as above */ }
+    document.dispatchEvent(new CustomEvent('ifix-list', { detail: list }));
   }
   function show(k) {
     if (location.hash !== '#' + k) history[now ? 'replaceState' : 'pushState'](null, '', '#' + k); // so the phone's back button returns to the whole home
