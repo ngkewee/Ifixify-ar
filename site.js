@@ -1,4 +1,4 @@
-// I.Fixify contact details: fill these in once and every button on the site uses them.
+// I.Fixify contact details: fill these in once and the whole site uses them.
 const IFIX = { whatsapp: '', phone: '', email: '' }; // whatsapp/phone: digits with country code, e.g. 65XXXXXXXX
 
 // Site menu (phones)
@@ -9,22 +9,27 @@ if (btn && menu) {
   addEventListener('keydown', e => { if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus(); } });
   menu.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
 }
-// Headline words rise one after another (screen readers read the plain text)
-document.querySelectorAll('.words').forEach(h => {
-  if (h.dataset.split) return; h.dataset.split = 1; h.setAttribute('aria-label', h.textContent.trim()); let i = 0;
-  const walk = n => [...n.childNodes].forEach(c => {
-    if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(t => { if (!t) return; if (/^\s+$/.test(t)) f.append(t); else { const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', i++); s.setAttribute('aria-hidden', 'true'); s.textContent = t; f.append(s); } }); c.replaceWith(f); }
-    else if (c.nodeType === 1) walk(c);
-  });
-  walk(h);
+
+// Direct contact links stay hidden until their detail is filled in above
+document.querySelectorAll('[data-contact]').forEach(a => {
+  const k = a.dataset.contact, v = IFIX[k];
+  if (!v) return;
+  a.href = k === 'whatsapp' ? `https://wa.me/${v}` : k === 'phone' ? `tel:+${v}` : `mailto:${v}`;
+  a.hidden = false;
 });
-// Contact buttons: WhatsApp with the job filled in, call, email; a plain note until the details are set
-function contactLink(a) {
-  const k = a.dataset.contact, job = a.dataset.job || '', v = IFIX[k];
-  if (!v) { a.setAttribute('aria-disabled', 'true'); a.removeAttribute('href'); const s = a.querySelector('span'); if (s) s.textContent = s.dataset.soon || 'Details coming soon'; return; }
-  a.href = k === 'whatsapp' ? `https://wa.me/${v}?text=${encodeURIComponent(a.dataset.msg || 'Hi I.Fixify, I need help with ' + (job || 'my home') + '.')}` : k === 'phone' ? `tel:+${v}` : `mailto:${v}?subject=${encodeURIComponent((job || 'Enquiry') + ' · I.Fixify')}`;
-  if (k === 'whatsapp') { a.target = '_blank'; a.rel = 'noopener'; }
-}
-window.contactLink = contactLink;
-document.querySelectorAll('[data-contact]').forEach(contactLink);
-document.querySelectorAll('[data-contact-text]').forEach(e => { const v = IFIX[e.dataset.contactText]; if (v) e.textContent = e.dataset.contactText === 'email' ? v : '+' + v; });
+
+// Send buttons for a written message (job list, store order): WhatsApp, email, or copy until a detail is set
+document.querySelectorAll('[data-send]').forEach(box => {
+  const text = () => document.getElementById(box.dataset.send).textContent;
+  const add = (label, cls, run) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label; b.addEventListener('click', () => run(b)); box.append(b); return b; };
+  const note = document.createElement('p'); note.setAttribute('role', 'status');
+  const copy = async b => {
+    try { await navigator.clipboard.writeText(text()); note.textContent = 'Copied.'; }
+    catch { const r = document.createRange(); r.selectNodeContents(document.getElementById(box.dataset.send)); const s = getSelection(); s.removeAllRanges(); s.addRange(r); note.textContent = 'Your message is selected. Copy it from here.'; }
+  };
+  if (IFIX.whatsapp) add('Send on WhatsApp', 'btn yel', () => open(`https://wa.me/${IFIX.whatsapp}?text=${encodeURIComponent(text())}`, '_blank', 'noopener'));
+  if (IFIX.email) add('Send by email', IFIX.whatsapp ? 'btn line' : 'btn yel', () => { location.href = `mailto:${IFIX.email}?subject=${encodeURIComponent('Job for I.Fixify')}&body=${encodeURIComponent(text())}`; });
+  add('Copy message', IFIX.whatsapp || IFIX.email ? 'btn line' : 'btn yel', copy);
+  if (!IFIX.whatsapp && !IFIX.email) note.textContent = 'Our WhatsApp line opens soon. Copy your message to keep it ready.';
+  box.append(note);
+});
