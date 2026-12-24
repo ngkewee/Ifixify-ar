@@ -70,13 +70,6 @@ FAULTS = [
   'Keep everyone off it and tape around the area. A tile under pressure can shatter.', 'Hollow and flat can wait. Lifted cannot.',
   'A tiler. The bed underneath has failed and has to be relaid.', ['masking', 'grout-pen'])]
 
-STEPS = [
- ('plan', 'Plan before you hack', ['List what must change and what would be nice. Fix the must-haves first.', 'Measure every room, including the door openings and the lift.', 'Decide on tiles, paint and carpentry before quotations, so every quote prices the same thing.']),
- ('budget', 'Set the budget', ['Get at least three itemised quotations for the same scope.', 'Keep money aside for surprises behind walls and under floors.', 'Spend on what is hard to redo later: waterproofing, wiring and plumbing.']),
- ('rules', 'Know the HDB rules', ['A permit is needed to hack or change any wall, replace wet-area floors, or replace the main door.', 'General works run Monday to Saturday, 9am to 6pm. Noisy works run Monday to Friday, 9am to 5pm. None on Sundays and public holidays.', 'In a new BTO flat, toilet wall and floor finishes stay for the first three years; you can tile over them.', 'The household shelter is never hacked or drilled. Condo owners: the management approves the works.']),
- ('hire', 'Hire and pay well', ['For an HDB flat the contractor must be in HDB’s Directory of Renovation Contractors.', 'Every item in the contract has a size, material and finish.', 'Pay by finished stage, never by date, and keep the last part until handover.', 'Get the warranty in writing.']),
- ('build', 'Stay close during the works', ['Visit at each stage; pipes and wiring are hidden once walls are closed.', 'Ask for a water ponding test in wet areas before tiles go on.', 'Photograph pipes and wiring before they are covered.']),
- ('handover', 'Check before the last payment', ['Tap every tile: a hollow sound means poor bonding.', 'Run every tap and shower, try every socket and switch, swing every door.', 'Collect permits, warranties and certificates in one folder.'])]
 CATS = [('seal', 'Sealing and waterproofing'), ('prep', 'Filling and painting prep'), ('fix', 'Fixing and fastening'), ('tools', 'Hand tools')]
 PRODUCTS = [('sealant', 'seal', 'Clear silicone sealant', '300 ml cartridge', 'Reseal sinks, basins and shower screens before water gets behind them.'),
             ('seal-tape', 'seal', 'Bath and sink sealing tape', 'Self-adhesive roll', 'A quick, tidy edge where the basin or tub meets the wall.'),
@@ -101,7 +94,8 @@ SERVICES = [('tap', P + 'tap.jpg', 'Leaks and plumbing', 'Taps, ceiling leaks, c
             ('mount', P + 'hang.jpg', 'Mounting and odd jobs', 'TVs, shelves, curtain tracks, hinges and locks.'),
             ('tiles', P + 'bathroom.jpg', 'Tiles and waterproofing', 'Hollow tiles, regrouting and wet-area leaks.'),
             ('cabinet', P + 'measure.jpg', 'Carpentry', 'Cabinets, wardrobes and repairs to built-ins.'),
-            ('paint', P + 'painting.jpg', 'Painting', 'One wall or the whole flat, with mould treatment first.')]
+            ('paint', P + 'painting.jpg', 'Painting', 'One wall or the whole flat, with mould treatment first.'),
+            ('reno', P + 'kitchen-island.jpg', 'Renovation works', 'A new kitchen or bathroom, hacking, or the whole flat.')]
 spots = ''.join(f'<button type="button" class="spot" data-f="{f[0]}" style="left:{f[3]}%;top:{f[4]}%;--i:{i}"><span class="vh">{f[1]}</span></button>' for i, f in enumerate(FAULTS))
 data = json.dumps({f[0]: dict(n=f[1], x=f[3], y=f[4], z=f[5], c=f[8], w=f[9], who=f[10]) for f in FAULTS}, ensure_ascii=False)
 page('index.html', 'I.Fixify · Handyman in Singapore for HDB flats and condos', 'I.Fixify is a handyman for HDB flats and condos in Singapore. Tap what is broken, see what to check first and who should fix it, then send us the job.',
@@ -121,7 +115,7 @@ f"""<section class="hero" id="home">
 <section class="urgent" aria-label="Urgent numbers"><div class="wrap"><p><b>Call these first in an emergency.</b></p><p>No power at all: <a href="tel:18007788888">SP Group 1800 778 8888</a></p><p>Smell of gas: <a href="tel:18007521800">SP Group 1800 752 1800</a></p><p>Fire or danger: <a href="tel:995">995</a></p></div></section>
 
 <section class="services"><div class="wrap">
-  <h2>What we fix</h2>
+  <h2>What we fix and renovate</h2>
   <div class="swap" aria-hidden="true">{''.join(f'<img src="{s[1]}" alt="" width="1400" height="930" loading="lazy"{" class=on" if i == 0 else ""}>' for i, s in enumerate(SERVICES))}</div>
   <ul>{''.join(f'<li><a href="handymen.html#job-{k}"><img src="{im}" alt="" width="1400" height="930" loading="lazy"><span><b>{t}</b><small>{d}</small></span>{AR}</a></li>' for k, im, t, d in SERVICES)}</ul>
 </div></section>
@@ -136,10 +130,6 @@ f"""<section class="hero" id="home">
   <ul>{''.join(f'<li><a href="store.html#kit-{i}"><span class="trio n{len(ks)}">{"".join(img(G + k + ".jpg", "", 1120, 1400) for k in ks)}</span><b>{t}</b><small>{", ".join([PN[k] if j == 0 else PN[k][0].lower() + PN[k][1:] if not PN[k].startswith("PTFE") else PN[k] for j, k in enumerate(ks)])}</small></a></li>' for i, (t, ks) in enumerate(KITS))}</ul>
 </div></section>
 
-<section class="reno"><div class="wrap">
-  <figure>{img(P + 'kitchen-island.jpg', 'A pale kitchen with an island and wooden stools', 933, 1400)}</figure>
-  <div><h2>Renovating too? Plan it in six steps</h2><p>Budget, HDB rules, contractor, order of work and handover, in a list you can tick off as you go.</p><p class="acts"><a class="btn dark" href="guide.html#renovating">Open the six steps</a></p></div>
-</div></section>
 """ + close('Like it’s our own.', 'That is how we treat your home, from one loose hinge to a new kitchen.'),
 f'<script>window.FAULTS={data}</script><script src="house.js"></script>', cls='home')
 
@@ -148,14 +138,11 @@ def tip(f):
     k, n, s, x, y, z, im, signs, check, wait, who, parts = f
     pr = ('<div class="parts"><b>Parts from our store</b>' + ''.join(f'<a href="store.html#add-{p}">{img(G + p + ".jpg", "", 1120, 1400)}{PN[p]}</a>' for p in parts) + '</div>') if parts else ''
     return f'<details id="{k}" name="tip"><summary>{img(im)}<span><b>{n}</b><small>{signs}</small></span><i aria-hidden="true"></i></summary><div class="body">{img(im)}<div><dl><dt>Check first</dt><dd>{check}</dd><dt>Can it wait?</dt><dd>{wait}</dd><dt>Who fixes it</dt><dd>{who}</dd></dl>{pr}{ask(k, "Ask us to fix it", "btn dark")}</div></div></details>'
-page('guide.html', 'Fixing tips for Singapore homes · I.Fixify', 'Ten common problems in Singapore homes: what to check first, if it can wait, and who is allowed to fix it. Plus six steps for planning a renovation.',
+page('guide.html', 'Fixing tips for Singapore homes · I.Fixify', 'Ten common problems in Singapore homes: what to check first, if it can wait, and who is allowed to fix it.',
 f"""<section class="top"><div class="wrap"><h1>Fixing tips for ten common problems</h1><p class="lead">Open the one you have. Each tells you what to check first, if it can wait, and who should fix it.</p></div></section>
 <section class="tips"><div class="wrap">{''.join(tip(f) for f in FAULTS)}
 <p class="fine">Who may do the work follows <a href="https://info.pub.gov.sg/compliance/plumbingworks/licensedplumbers">PUB</a>, <a href="https://ema.gov.sg/consumer-information/electricity/engaging-licensed-workers">EMA</a> and <a href="https://www.hdb.gov.sg/cs/infoweb/residential/living-in-an-hdb-flat/home-maintenance/home-care-guide/ceiling-leaks">HDB</a> guidance, checked 24 December 2026. Most photos here are illustrations made with AI.</p></div></section>
-<section class="steps" id="renovating"><div class="wrap"><div class="head"><h2>Planning a renovation</h2><p>Six steps. Tick things off as you go and this page remembers them on your device.</p></div><ol>"""
-+ ''.join(f'<li id="{i}"><h3>{t}</h3><ul>' + ''.join(f'<li><label><input type="checkbox" data-tick="{i}{j}"><span>{x}</span></label></li>' for j, x in enumerate(xs)) + '</ul></li>' for i, t, xs in STEPS)
-+ '</ol><p class="fine">HDB rules from <a href="https://www.mynicehome.gov.sg/hdb-how-to/renovate-your-flat/">MyNiceHome</a> and <a href="https://www.hdb.gov.sg/managing-my-home/renovation-and-maintenance/renovation/renovation-guidelines">HDB’s renovation guidelines</a>, checked 14 December 2026. HDB can change them, so confirm before work starts.</p></div></section>'
-+ close('Not on the list?', 'Describe it and add a photo. We will tell you what it needs.'), '<script src="tips.js"></script>', img=G + 'tip-aircon.jpg')
+""" + close('Not on the list?', 'Describe it and add a photo. We will tell you what it needs.'), '<script src="tips.js"></script>', img=G + 'tip-aircon.jpg')
 
 # ---------------- Store ----------------
 def item(p):
