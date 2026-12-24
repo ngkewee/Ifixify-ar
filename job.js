@@ -29,13 +29,23 @@
   }
 
   // Photos stay on the customer's device until they share them
+  // and are kept there for this visit, so reading a tip or a reload does not lose them
+  const keep = (mode, act) => new Promise((ok, no) => {
+    const o = indexedDB.open('ifix-photos', 1); o.onupgradeneeded = () => o.result.createObjectStore('p'); o.onerror = no;
+    o.onsuccess = () => { const t = o.result.transaction('p', mode), q = act(t.objectStore('p')); t.oncomplete = () => { o.result.close(); ok(q.result); }; t.onerror = t.onabort = no; };
+  });
+  const savePhotos = () => { try { sessionStorage.setItem('ifix-photos', files.length); keep('readwrite', p => p.put(files, 'files')).catch(() => {}); } catch { /* storage blocked: photos last until the page closes */ } };
+  const loadPhotos = async () => { try {
+    if (!sessionStorage.getItem('ifix-photos')) return await keep('readwrite', p => p.delete('files')); // a new visit starts empty
+    const old = await keep('readonly', p => p.get('files')); if (old && !files.length) { files = old; drawShots(); }
+  } catch { /* as above */ } };
   function drawShots() {
     shots.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src));
     shots.replaceChildren(...files.map((f, i) => {
       const li = document.createElement('li'), pic = document.createElement('img'), x = document.createElement('button');
       pic.src = URL.createObjectURL(f); pic.alt = `Photo ${i + 1}`; pic.onerror = () => { pic.replaceWith(Object.assign(document.createElement('span'), { textContent: f.name })); };
       x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', `Remove photo ${i + 1}`);
-      x.addEventListener('click', () => { files.splice(i, 1); note.textContent = hint; drawShots(); picker.focus(); });
+      x.addEventListener('click', () => { files.splice(i, 1); note.textContent = hint; drawShots(); savePhotos(); picker.focus(); });
       li.append(pic, x); return li;
     }));
     picker.closest('.file').hidden = files.length >= MAX;
@@ -44,7 +54,7 @@
   picker.addEventListener('change', () => {
     const fresh = [...picker.files].filter(f => f.type.startsWith('image/')), room = MAX - files.length;
     note.textContent = fresh.length > room ? `Six photos is the most, so ${fresh.length - room} ${fresh.length - room === 1 ? 'was' : 'were'} left out.` : hint;
-    files = files.concat(fresh.slice(0, room)); picker.value = ''; drawShots();
+    files = files.concat(fresh.slice(0, room)); picker.value = ''; drawShots(); savePhotos();
   });
 
   // Put back what was filled in earlier in this visit
@@ -56,6 +66,6 @@
   // Links such as handymen.html#job-tap-door arrive with those jobs picked
   const fromLink = () => { const want = location.hash.slice(1).split('-'); if (want.shift() !== 'job') return; [...form.job].forEach(i => { if (want.includes(i.dataset.k)) i.checked = true; }); write(); };
   addEventListener('hashchange', fromLink); fromLink();
-  form.addEventListener('input', write); form.addEventListener('change', write); form.addEventListener('submit', e => e.preventDefault()); write();
+  form.addEventListener('input', write); form.addEventListener('change', write); form.addEventListener('submit', e => e.preventDefault()); write(); addEventListener('load', loadPhotos);
   new IntersectionObserver(([e]) => bar.classList.toggle('away', e.isIntersecting || e.boundingClientRect.top < 0)).observe(document.querySelector('.msg'));
 })();
