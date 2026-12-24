@@ -1,9 +1,12 @@
 # I.Fixify website
 
-- Who: I.Fixify, a renovation contractor in Singapore. Tagline: "Like it's our own."
-- For: Singapore homeowners (new BTO, resale HDB, condo) and interior designers.
-- What it does: explains the HDB renovation rules in plain words, guides tile and paint choices, and gives free tools: an AR visualiser (furniture, appliances, tiles at real size) and a floor plan editor in 3D.
-- Main action: plan the flat in 3D and save and share the design.
-- Mode: Read (guides) and Operate (tools). Calm and smooth motion.
-- Look: Hallmark Atelier theme (limewash paper, Sentient serif, Hanken Grotesk, hairline ink, slate accent). Brand yellow #FFC72C only in the logo tick.
-- Facts: rules come from HDB and MyNiceHome, checked December 2026. No invented prices, reviews or customers. Real job photos and prices still to come from the owner.
+- Who: I.Fixify, mainly a handyman company in Singapore; renovation second. Tagline: "Like it's our own."
+- For: people in HDB flats and condos with something broken, and DIY buyers.
+- Main action: pick the jobs and send them as one message (`handymen.html#job`).
+- Signature: the 3D cutaway home on the home page. Tap a problem, the camera moves to it, and the page says what to check, if it can wait and who may fix it.
+- Look: white pages, charcoal ink, brand yellow #FFC72C, Besley headings, Hanken Grotesk text (17px and up). Real photos for work and rooms.
+- Facts: who may do which job follows PUB, EMA and HDB, checked December 2026. No invented prices, reviews, handymen or customers.
+- Still to come from the owner: WhatsApp, phone and email (`site.js`), prices, working hours and areas, handymen (`team.js`), own job photos.
+
+Content lives in `tools/pages.py` (`FAULTS` feeds both the home page and the tips). After editing run `python3 tools/pages.py && python3 tools/site.py`.
+The home picture is rendered by `tools/home3d.py` (Blender's `bpy`), then cropped to `assets/home/`.

@@ -1,99 +1,81 @@
-"""Writes the website pages (light magazine edition). Run: python3 tools/pages.py && python3 tools/site.py"""
-import pathlib
+"""Writes the website pages. Run: python3 tools/pages.py && python3 tools/site.py"""
+import json, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23222428'/%3E%3Cpath d='M8 19 20 9l12 10v12H8z' fill='none' stroke='%23fff' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='m14 22 4 4 8-9' fill='none' stroke='%23FFC72C' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
-WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-1-1 .8a4 4 0 0 1-2.2-2.2l.8-1-1-2z"/></svg>'
-PH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>'
-EM = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>'
-AR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+P, G = 'assets/photos/', 'assets/gen/'
+AR = '<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 
-def page(name, title, desc, body, script='', extra_head='', img='assets/photos/measure.jpg'):
-    (ROOT / name).write_text(f'''<!DOCTYPE html>
+def page(name, title, desc, body, script='', img='assets/home/home-1600.webp', cls=''):
+    (ROOT / name).write_text(f"""<!DOCTYPE html>
 <html lang="en-SG"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:image" content="{img}">
-<meta name="theme-color" content="#fbf9f5">
+<meta name="theme-color" content="#FFC72C">
 <link rel="icon" href="{ICON}">
-<script>document.documentElement.classList.add('js')</script>
-<link rel="preconnect" href="https://api.fontshare.com" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://api.fontshare.com/v2/css?f[]=sentient@300,300i,400&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="site.css">{extra_head}
-</head><body class="mag">
+<link rel="preload" href="assets/fonts/besley-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="main.css">
+</head><body class="{cls}">
 <!--site-head--><!--/site-head-->
 <main id="main">
 {body}
 </main>
 <!--site-foot--><!--/site-foot-->
-{script}<script src="site.js" defer></script>
+<script src="site.js"></script>{script}
 </body></html>
-''')
+""")
 
-def phero(h1, lead, img, alt, vt, extra=''):
-    return f'''<section class="p-hero"><div class="container">
-  <div data-enter><h1 class="words">{h1}</h1><p class="lead">{lead}</p>{extra}</div>
-  <figure class="frame" style="view-transition-name:{vt}"><img src="{img}" alt="{alt}" width="720" height="900"></figure>
-</div></section>'''
+def img(src, alt='', w=1400, h=930, lazy=True, extra=''):
+    return f'<img src="{src}" alt="{alt}" width="{w}" height="{h}"{" loading=lazy" if lazy else ""}{extra}>'
+def ask(job, label, cls='btn'): return f'<a class="{cls}" href="handymen.html#{"job-" + job if job else "job"}">{label}</a>'
+def close(h2, p, job='', label='Tell us the job'):
+    return f'<section class="close"><div class="wrap"><h2>{h2}</h2><div><p>{p}</p>{ask(job, label, "btn dark")}</div></div></section>'
 
-def rows(items): return '<ul class="rows">' + ''.join(f'<li class="reveal"><b>{a}</b><p>{b}</p></li>' for a, b in items) + '</ul>'
-def split(h2, intro, inner, id=''):
-    return f'<section{f" id=\"{id}\"" if id else ""}><div class="container split"><div class="reveal"><h2>{h2}</h2>{f"<p class=\"intro\">{intro}</p>" if intro else ""}</div><div>{inner}</div></div></section>'
-def call(h2, label='Message us on WhatsApp', job=''):
-    return f'''<section class="call"><div class="container"><h2 class="reveal">{h2}</h2>
-<div class="reveal" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><a class="pill solid" data-contact="whatsapp" data-job="{job}">{WA}<span data-soon="WhatsApp number coming soon">{label}</span></a><a class="pill ghost" href="handymen.html#contact">See every way to reach us</a></div></div></section>'''
+# Jobs a customer can pick in the message builder: slug, words used in the message
+JOBS = [('ceiling', 'Ceiling leak'), ('tap', 'Dripping tap'), ('toilet', 'Toilet'), ('trap', 'Slow or smelly drain'), ('power', 'Power trips'), ('light', 'Light, switch or socket'), ('heater', 'Water heater'),
+        ('aircon', 'Aircon'), ('mount', 'TV, shelf or curtain track'), ('door', 'Door or lock'), ('cabinet', 'Cabinet or hinge'), ('tiles', 'Tiles or grout'), ('mould', 'Mould'), ('paint', 'Painting'), ('reno', 'Renovation')]
 
-# ---------------- Must-know guide ----------------
-STEPS = [
- ('plan', 'Plan before you hack', ['List what must change and what would be nice. Fix the must-haves first.', 'Measure every room, or upload your floor plan and try layouts in 3D.', 'Decide on tiles, paint and carpentry before quotations, so every quote prices the same thing.']),
- ('budget', 'Set the budget', ['Get at least three itemised quotations for the same scope.', 'Keep money aside for surprises behind walls and under floors.', 'Spend on what is hard to redo later: waterproofing, wiring and plumbing.']),
- ('rules', 'Know the HDB rules', ['A permit is needed to hack or change any wall, replace wet-area floors, or replace the main door.', 'General works run Monday to Saturday, 9am to 6pm. Noisy works run Monday to Friday, 9am to 5pm. None on Sundays and public holidays.', 'In a new BTO flat, toilet wall and floor finishes stay for the first three years; you can tile over them.', 'The household shelter is never hacked or drilled. Condo owners: the management approves the works.']),
- ('hire', 'Hire and pay well', ['For an HDB flat the contractor must be in HDB’s Directory of Renovation Contractors.', 'Every item in the contract has a size, material and finish.', 'Pay by finished stage, never by date, and keep the last part until handover.', 'Get the warranty in writing.']),
- ('build', 'Stay close during the works', ['Visit at each stage; pipes and wiring are hidden once walls are closed.', 'Ask for a water ponding test in wet areas before tiles go on.', 'Photograph pipes and wiring before they are covered.']),
- ('handover', 'Check before the last payment', ['Tap every tile: a hollow sound means poor bonding.', 'Run every tap and shower, try every socket and switch, swing every door.', 'Collect permits, warranties and certificates in one folder.'])]
-FIXES = [
- ('Ceiling stain or dripping from above', 'A brown patch or peeling paint on the ceiling, often under a bathroom.', 'Note when it gets worse: after the neighbour showers points to their bathroom. Photograph it.', 'Report it to your HDB branch or condo management, and call us to trace and fix the source.'),
- ('Mould on walls or ceiling', 'Black spots in corners, behind wardrobes and in bathrooms.', 'Clean with a mould remover, dry the wall and keep air moving. If it comes back within weeks, look for a leak.', 'It returns fast, smells damp, or the wall feels wet: there is water inside the wall.'),
- ('Power keeps tripping', 'The main switch or a breaker drops, sometimes with one appliance.', 'Switch off and unplug everything, reset, then plug things back one by one to find the culprit.', 'It trips with nothing plugged in, or you smell burning. Never tape or bypass a breaker.'),
- ('Aircon dripping or not cold', 'Water drips from the indoor unit, or it blows warm air.', 'Clean the filters. A blocked drain pipe is the usual cause of drips.', 'Drips continue after cleaning, ice forms, or it is still warm: it needs a service or a gas check.'),
- ('Slow or smelly floor trap', 'Water pools in the shower or the bathroom smells of drains.', 'Clear hair from the trap, pour hot water, never oil. Refill a dry trap with water.', 'It stays slow after cleaning, or several drains back up at once.'),
- ('Hollow or popping tiles', 'A tile sounds hollow when tapped, or lifts and cracks.', 'Keep off it and tape the area; popping tiles can shatter.', 'Always. The bed under the tiles has failed and needs relaying.'),
- ('Door will not close or hinges sag', 'A door rubs the frame or drops at the handle side.', 'Tighten the hinge screws. Humidity swells wood, so it may ease in drier weather.', 'It still binds, the frame has moved, or a main door no longer locks.'),
- ('Toilet keeps running', 'The cistern refills by itself or you hear trickling.', 'Lift the lid and check that the flap seals and the float is not stuck.', 'Parts are worn or the cistern leaks at the base.')]
-TIPIMG = ['tip-ceiling', 'tip-mould', 'tip-power', 'tip-aircon', 'tip-trap', 'tip-tiles', 'tip-door', 'tip-toilet']
-TIPJOB = ['a ceiling leak', 'mould', 'power trips', 'my aircon', 'a slow drain', 'hollow tiles', 'a door', 'a running toilet']
-page('guide.html', 'Fixing tips · I.Fixify', 'Fixing tips for Singapore homes: what to check yourself before calling for help with leaks, mould, power trips, aircon, drains, tiles, doors and toilets, plus how to plan a renovation.',
-phero('Fixing tips for a <em>happier</em> home', 'Eight problems Singapore homes get most. The signs, what you can check yourself, and when it is time to call us.', 'assets/gen/tip-aircon.jpg', 'A hand sliding a dusty filter out of an aircon unit', 'vt-guide',
- '<p class="hero-links"><a class="pill ghost" href="#fixes">See the eight fixes</a><a class="pill ghost" href="#renovating">Planning a renovation?</a></p>')
-+ '<section id="fixes"><div class="container"><ol class="tips">'
-+ ''.join(f'<li class="tip" id="tip-{n + 1}"><figure class="frame unveil"><img src="assets/gen/{TIPIMG[n]}.jpg" alt="" width="1400" height="930" loading="lazy"></figure><div class="reveal"><span class="no">{n + 1:02d}</span><h2>{t}</h2><dl><dt>Signs</dt><dd>{a}</dd><dt>Check yourself</dt><dd>{b}</dd><dt>Call a pro when</dt><dd>{c}</dd></dl><a class="pill ghost" data-contact="whatsapp" data-job="{TIPJOB[n]}">{WA}<span data-soon="WhatsApp coming soon">Ask a handyman</span></a></div></li>' for n, (t, a, b, c) in enumerate(FIXES))
-+ '</ol><p class="sources reveal">Photos on this page are illustrations made with AI. Need a part? See the <a href="store.html">store</a>.</p></div></section>'
-+ '<section id="renovating"><div class="container"><div class="head reveal"><h2>Planning a <em>renovation?</em></h2><p>Six steps from the first idea to the keys back in your hand.</p></div><ol class="steps">'
-+ ''.join(f'<li class="reveal" id="{i}"><div><h3>{t}</h3><ul>{"".join(f"<li>{x}</li>" for x in xs)}</ul></div></li>' for i, t, xs in STEPS)
-+ '</ol><p class="sources">HDB rules from <a href="https://www.mynicehome.gov.sg/hdb-how-to/renovate-your-flat/">MyNiceHome</a> and <a href="https://www.hdb.gov.sg/managing-my-home/renovation-and-maintenance/renovation/renovation-guidelines">HDB’s renovation guidelines</a>, checked 14 December 2026. HDB can change them, so confirm before work starts.</p></div></section>'
-+ call('Still <em>stuck?</em> Send us a photo.', 'Send a photo on WhatsApp', 'a home repair'), img='assets/gen/tip-aircon.jpg')
+# One list feeds the tap-what's-broken home and the Fixing tips page.
+# slug, name, short name, x%, y%, zoom, photo, signs, check first, can it wait, who fixes it, parts from the store
+FAULTS = [
+ ('ceiling', 'Ceiling stain or drip', 'Ceiling leak', 27.3, 8.2, 2.3, G + 'tip-ceiling.jpg', 'A brown patch or peeling paint, often under a bathroom upstairs.',
+  'Note when it gets worse. If it is after your neighbour showers, the leak is likely from their bathroom. Take a photo each day.', 'A dry stain can wait a few days. If water drips near a light, switch that light off at the board and call the same day.',
+  'In an HDB flat, you and the neighbour upstairs arrange the repair together and split the cost. On the top floor, call your Town Council.', []),
+ ('mould', 'Mould on the wall or ceiling', 'Mould', 53.8, 8.9, 2.4, G + 'tip-mould.jpg', 'Black spots in corners, behind wardrobes and in bathrooms.',
+  'Clean it with a mould remover, dry the wall and keep air moving. If it is back within weeks, look for a leak.', 'Yes, unless the wall feels wet. A wet wall means water is getting in.',
+  'A handyman can treat and repaint it once the damp is gone.', ['masking', 'putty-knives']),
+ ('aircon', 'Aircon dripping or not cold', 'Aircon', 83, 23.6, 2.7, G + 'tip-aircon.jpg', 'Water drips from the indoor unit, or it blows warm air.',
+  'Switch it off and wash the filters. A blocked drain pipe is the usual cause of drips.', 'Yes, if you leave it off. Move anything electrical from under the drip.',
+  'An aircon technician, if it still drips after the filters are clean, ice forms, or the air stays warm.', []),
+ ('tap', 'Dripping tap', 'Tap', 31, 32.6, 2.9, P + 'tap.jpg', 'It drips after you close it, or water collects around the base.',
+  'Close the stop valve under the sink. If the drip stops, the fault is in the tap and not in the pipe.', 'Yes. Put a bowl under it and keep the stop valve closed.',
+  'A handyman can replace a tap or mixer. Work on the water pipe itself needs a PUB licensed plumber.', ['ptfe', 'sealant']),
+ ('toilet', 'Toilet keeps running', 'Toilet', 28.3, 78.7, 2.6, G + 'tip-toilet.jpg', 'The cistern refills by itself, or you hear trickling.',
+  'Lift the lid. Check that the flap seals and the float moves freely.', 'Yes, but you pay for the water. Close the valve beside the cistern between flushes.',
+  'A handyman can change the flushing parts inside the cistern.', []),
+ ('trap', 'Slow or smelly floor trap', 'Floor trap', 31.6, 93.3, 2.5, G + 'tip-trap.jpg', 'Water pools in the shower, or the bathroom smells of drains.',
+  'Lift the cover, clear the hair and pour hot water down. If the trap is dry, a jug of water stops the smell.', 'A slow one can. If several drains back up at once, stop using water and call.',
+  'A handyman can clear a choked floor trap or toilet.', []),
+ ('power', 'Power keeps tripping', 'Power', 76.4, 59.7, 2.9, G + 'tip-power.jpg', 'The main switch or one breaker drops, sometimes with one appliance.',
+  'Unplug everything and reset the switch. Plug things back one at a time until it trips again. That one is the fault.', 'Not if you smell burning. Switch off at the board and call. Never tape or bypass a breaker.',
+  'A licensed electrical worker, for any wiring, socket, switch or breaker.', []),
+ ('mount', 'TV or shelf coming loose', 'TV or shelf', 68.4, 73.6, 2.3, P + 'fix-wall.jpg', 'It tilts, wobbles, or the screws turn without biting.',
+  'Take the weight off now. Tap the wall: a hollow sound means board, a dull one means brick or concrete. They need different plugs.', 'Only with the weight off.',
+  'A handyman. Never drill or hack the walls of the household shelter.', ['plugs', 'screwdrivers', 'measure-knife']),
+ ('door', 'Door rubs or will not close', 'Door', 83.3, 72.8, 2.1, G + 'tip-door.jpg', 'It scrapes the frame, or drops at the handle side.',
+  'Tighten the hinge screws. Wood swells in humid weather, so it may ease on its own in a dry week.', 'Yes for a room door. A main door that will not lock is a same-day job.',
+  'A handyman. Replacing an HDB main door needs a permit first.', ['screwdrivers']),
+ ('tiles', 'Hollow or lifting tiles', 'Tiles', 85.8, 92.2, 2.4, G + 'tip-tiles.jpg', 'A tile sounds hollow when tapped, or lifts and cracks.',
+  'Keep everyone off it and tape around the area. A tile under pressure can shatter.', 'Hollow and flat can wait. Lifted cannot.',
+  'A tiler. The bed underneath has failed and has to be relaid.', ['masking', 'grout-pen']),
+ ('light', 'Light flickers or will not turn on', 'Light', 67.4, 60.6, 2.9, P + 'electrician.jpg', 'It blinks, buzzes or stays dark when you press the switch.',
+  'Switch it off and let it cool, then try a new bulb of the same type. If other lights are out too, look at the power board.', 'Yes, if it is only dark. If it buzzes or smells of burning, switch it off at the board and leave it off.',
+  'You can change a bulb yourself. The light fitting, switch and wiring need a licensed electrical worker.', []),
+ ('cabinet', 'Cabinet or wardrobe door sagging', 'Cabinet', 53, 34, 2.1, P + 'measure.jpg', 'The door hangs low, rubs its neighbour, or will not stay shut.',
+  'Turn the hinge screws a little at a time and watch the door move. If a screw keeps spinning, its hole is worn.', 'Yes. Take a loose door off so that it cannot fall.',
+  'A handyman can change the hinge or repair the worn hole.', ['screwdrivers'])]
 
-# ---------------- AR visualiser ----------------
-page('visualise.html', 'AR visualiser · I.Fixify', 'See furniture, appliances and tiles at real size in your own room through your phone camera, on iPhone and Android.',
-phero('See it in <em>your</em> room before you buy', 'Point your phone at the floor and place a sofa, a fridge or a whole floor of tiles at real size.', 'assets/photos/living-modern.jpg', 'A bright living room with a sofa and armchair', 'vt-ar',
- '<p style="display:flex;flex-wrap:wrap;gap:12px"><a class="pill solid" href="ar.html">Open the camera ' + AR + '</a><a class="pill ghost" href="photo.html">Use a room photo instead</a></p>')
-+ '<section><div class="container"><div class="head reveal"><h2>What you can <em>try</em></h2><p>52 pieces from brands sold in Singapore, at each maker’s listed size, plus tiles from 300 × 300 to 600 × 1200.</p></div><ul class="tiles3">'
-+ '<li class="reveal"><a href="ar.html"><figure class="frame"><img src="assets/room-living2.jpg" alt="Living room with a sofa and TV placed" width="720" height="954" loading="lazy"></figure><b>Furniture and appliances</b><span>Sofas, tables, beds, TVs, fridges and air-conditioners.</span></a></li>'
-+ '<li class="reveal"><a href="ar.html?tab=tile"><figure class="frame"><img src="assets/tile-terrazzo.jpg" alt="Terrazzo tile sample" width="480" height="480" loading="lazy"></figure><b>Tiles at real size</b><span>Mark the floor, pick a tile, size and grout colour.</span></a></li>'
-+ '<li class="reveal"><a href="photo.html"><figure class="frame"><img src="assets/photo-room.jpg" alt="Room photo with new floor and walls" width="720" height="900" loading="lazy"></figure><b>On a room photo</b><span>No AR on your phone? Snap the room and change the floor and walls.</span></a></li></ul></div></section>'
-+ split('How it works on your phone', '', rows([
-  ('Android', 'Chrome opens the live camera. Tap the floor to place an item, drag to move, twist to turn, and keep editing as you walk around.'),
-  ('iPhone', 'Safari opens Apple’s AR view. Each item appears at real size; move and turn it with your fingers.'),
-  ('Tiles', 'Tap the four corners of the floor area, then choose the tile, size and grout colour.')]))
-+ split('For a good result', '', rows([
-  ('Light', 'A bright room helps the phone find the floor.'),
-  ('Texture', 'Plain shiny floors are hard to track; a rug or a few objects on the floor help.'),
-  ('Move slowly', 'Sweep the phone across the floor for a few seconds before placing anything.')]))
-+ call('Like what you <em>see?</em> Let’s build it.', 'Talk to us on WhatsApp', 'a renovation'))
-
-# ---------------- Store ----------------
-G = 'assets/gen/'
 CATS = [('seal', 'Sealing and waterproofing'), ('prep', 'Filling and painting prep'), ('fix', 'Fixing and fastening'), ('tools', 'Hand tools')]
 PRODUCTS = [('sealant', 'seal', 'Clear silicone sealant', '300 ml cartridge', 'Reseal sinks, basins and shower screens before water gets behind them.'),
             ('seal-tape', 'seal', 'Bath and sink sealing tape', 'Self-adhesive roll', 'A quick, tidy edge where the basin or tub meets the wall.'),
@@ -104,117 +86,145 @@ PRODUCTS = [('sealant', 'seal', 'Clear silicone sealant', '300 ml cartridge', 'R
             ('putty-knives', 'prep', 'Putty knife set', '3 widths', 'Spread filler, scrape old sealant, lift flaky paint.'),
             ('plugs', 'fix', 'Wall plugs and screws kit', 'Sorted by size', 'Hang shelves, frames and curtain brackets on concrete or board walls.'),
             ('caulk-gun', 'tools', 'Caulking gun', 'Fits standard cartridges', 'Smooth, even beads of sealant without sore hands.'),
-            ('screwdrivers', 'tools', 'Screwdriver set', '6 pieces', 'Flat and cross heads for hinges, sockets covers and furniture.'),
+            ('screwdrivers', 'tools', 'Screwdriver set', '6 pieces', 'Flat and cross heads for hinges, handles and furniture.'),
             ('measure-knife', 'tools', 'Tape measure and utility knife', '2-piece set', 'Measure twice, cut once.')]
-page('store.html', 'Store · I.Fixify', 'Handyman supplies from I.Fixify: sealants, tapes, fillers, fixings and hand tools for small home repairs in Singapore. Order on WhatsApp.',
-f"""<section class="p-hero store-hero"><div class="container">
-  <div data-enter><h1 class="words">Fix it <em>yourself</em>, with what we use</h1><p class="lead">The sealants, tapes, fillers and tools our handymen reach for every day. Order on WhatsApp and we will confirm the price and delivery.</p></div>
-  <figure class="frame wide" style="view-transition-name:vt-store"><img src="{G}flatlay.jpg" alt="Sealant, caulking gun, tapes, putty knife, screwdrivers and wall plugs laid out on white paper" width="1400" height="600"></figure>
-</div></section>
-<section><div class="container">
-  <div class="chips reveal" role="group" aria-label="Filter products"><button type="button" aria-pressed="true" data-cat="all">Everything</button>{''.join(f'<button type="button" aria-pressed="false" data-cat="{k}">{t}</button>' for k, t in CATS)}</div>
-  <ul class="shelf" id="shelf">{''.join(f'<li data-cat="{c}"><figure class="frame"><img src="{G}{img}.jpg" alt="{n}" width="1120" height="1400" loading="lazy"></figure><div><small>{dict(CATS)[c]}</small><h2>{n}</h2><p class="spec">{sp}</p><p>{d}</p></div><div class="buy"><span>Price on WhatsApp</span><a class="pill solid" data-contact="whatsapp" data-msg="Hi I.Fixify, I would like to order: {n} ({sp}). What is the price and delivery?">{WA}<span data-soon="Ordering opens soon">Order</span></a></div></li>' for img, c, n, sp, d in PRODUCTS)}</ul>
-  <p class="sources reveal">Product photos are illustrations made with AI; what you receive may look different. Not sure what you need? <a href="handymen.html">Ask a handyman</a> or read the <a href="guide.html">fixing tips</a>.</p>
-</div></section>
-""" + call('Rather we <em>fix it</em> for you?', 'Send a photo on WhatsApp', 'a home repair'),
-"""<script>
-const chips = document.querySelectorAll('[data-cat]:is(button)'), items = document.querySelectorAll('#shelf > li');
-chips.forEach(b => b.addEventListener('click', () => {
-  chips.forEach(x => x.setAttribute('aria-pressed', x === b));
-  const show = () => items.forEach(li => li.hidden = b.dataset.cat !== 'all' && li.dataset.cat !== b.dataset.cat);
-  document.startViewTransition ? document.startViewTransition(show) : show();
-}));
-</script>""", img='assets/gen/flatlay.jpg')
 
-# ---------------- Find a handyman ----------------
-TRADES = [('handyman', 'tools', 'Odd jobs', 'Mounting TVs and shelves, curtain tracks, doors, hinges and locks.', 'a handyman job'),
-          ('plumbing', 'tap', 'Plumbing and leaks', 'Leaking pipes, ceiling leaks, choked drains, taps, toilets and water heaters.', 'plumbing or a leak'),
-          ('electrical', 'electrician', 'Electrical', 'Power trips, sockets and lights. New wiring by a licensed electrical worker.', 'electrical work'),
-          ('aircon', 'aircon', 'Aircon', 'Dripping units, servicing and new installs by a trained installer.', 'my aircon'),
-          ('tiling', 'bathroom', 'Tiles and waterproofing', 'Hollow or popping tiles, regrouting and wet-area leaks.', 'tiling or waterproofing'),
-          ('carpentry', 'measure', 'Carpentry', 'Wardrobes, cabinets, shelves and repairs to built-ins.', 'carpentry'),
-          ('painting', 'painting', 'Painting', 'One wall or a whole flat, mould treatment and anti-mould paint.', 'painting'),
-          ('renovation', 'kitchen', 'Renovation', 'BTO, resale HDB and condo renovations, planned with you in 3D.', 'a renovation')]
-TRAITS = [('weekend', 'Works weekends'), ('sameday', 'Same-day visits'), ('licensed', 'Licensed trade'), ('mandarin', 'Speaks Mandarin'), ('malay', 'Speaks Malay'), ('tamil', 'Speaks Tamil'), ('seniors', 'Good with seniors')]
-page('handymen.html', 'Find a handyman · I.Fixify', 'Find an I.Fixify handyman in Singapore by job and by what matters to you: weekend visits, same-day help, licensed trades and the language you speak.',
-phero('Find the <em>right</em> handyman', 'Pick the job, then what matters to you, and we match you with an I.Fixify handyman.', 'assets/photos/electrician.jpg', 'An electrician in a yellow hard hat testing wiring', 'vt-handymen')
-+ f"""<section><div class="container">
-  <div class="finder reveal">
-    <div class="chips" role="group" aria-label="Job" data-group="trade"><span>Job</span><button type="button" aria-pressed="true" data-v="all">Any job</button>{''.join(f'<button type="button" aria-pressed="false" data-v="{k}">{t}</button>' for k, i, t, d, j in TRADES)}</div>
-    <div class="chips" role="group" aria-label="What matters to you" data-group="trait"><span>Must be</span>{''.join(f'<button type="button" aria-pressed="false" data-v="{k}">{t}</button>' for k, t in TRAITS)}</div>
-  </div>
-  <ul class="team" id="team"></ul>
-  <div class="team-empty reveal" id="teamEmpty"><h2>Our team is <em>joining</em> the list</h2><p>Handyman profiles go up here soon. Until then, tell us the job and what matters to you, and we will send the right person.</p><a class="pill solid" data-contact="whatsapp" id="askMatch">{WA}<span data-soon="WhatsApp number coming soon">Match me with a handyman</span></a></div>
-</div></section>
-<section><div class="container"><div class="head reveal"><h2>Jobs we <em>cover</em></h2><p>Tap a job to ask about it. We do the work, or bring in the licensed trade it needs.</p></div>
-<ul class="jobs">{''.join(f'<li class="reveal" id="{k}"><figure class="frame"><img src="assets/photos/{img}.jpg" alt="" width="1400" height="933" loading="lazy"></figure><h3>{t}</h3><p>{d}</p><a class="pill ghost" data-contact="whatsapp" data-job="{j}">{WA}<span data-soon="Coming soon">Ask about this</span></a></li>' for k, img, t, d, j in TRADES)}</ul>
-</div></section>
-<section id="contact"><div class="container"><div class="main-card reveal">
-  <h2><em>I.Fixify</em>, your handyman</h2>
-  <p class="lead">Like it’s our own. Send a photo of the problem and where you live, and we will reply with the next step.</p>
-  <div class="acts"><a class="pill solid" data-contact="whatsapp">{WA}<span data-soon="WhatsApp number coming soon">WhatsApp us</span></a><a class="pill ghost" data-contact="phone">{PH}<span data-soon="Phone number coming soon">Call us</span></a><a class="pill ghost" data-contact="email">{EM}<span data-soon="Email coming soon">Email us</span></a></div>
-  <dl><dt>WhatsApp</dt><dd data-contact-text="whatsapp">Coming soon</dd><dt>Email</dt><dd data-contact-text="email">Coming soon</dd><dt>Work hours in HDB flats</dt><dd>Monday to Saturday, 9am to 6pm, as HDB allows</dd></dl>
-</div></div></section>""",
-"""<script src="team.js"></script>""", img='assets/photos/electrician.jpg')
+# Shown with the large photo in the store
+KNOW = {'sealant': 'Scrape off the old sealant and dry the gap first. Keep water away for a full day, or for the time on the pack. Tell us if it is for a kitchen or a bathroom and we will match the type.',
+        'seal-tape': 'Clean and dry the edge first, or the tape lifts. Press it into the corner from the middle outwards.',
+        'ptfe': 'Wrap it in the direction the tap screws in, a few turns, pulled snug. It is for threads, not for a cracked pipe.',
+        'grout-pen': 'It colours tired grout. It does not fill gaps, so loose grout has to be redone first.',
+        'filler': 'Fill deep holes in thin layers. Let it dry, sand it flat, then paint.',
+        'masking': 'Press the edge down firmly. Peel it off while the paint is still slightly wet for a clean line.',
+        'putty-knives': 'Narrow for nail holes, wide for cracks. Wipe them clean before the filler dries.',
+        'plugs': 'The drill bit matches the plug: a 6 mm plug takes a 6 mm bit in concrete. Check for pipes and cables first, and never drill the household shelter.',
+        'caulk-gun': 'Cut the nozzle at an angle, with a hole no wider than the gap. Release the rod when you stop, or it keeps flowing.',
+        'screwdrivers': 'Use the largest tip that fits the screw, so the head does not strip.',
+        'measure-knife': 'Cut with several light passes, away from your other hand.'}
+PN = {p[0]: p[2] for p in PRODUCTS}
+KITS = [('Reseal a sink or shower', ['sealant', 'caulk-gun', 'masking']), ('Patch a wall before painting', ['filler', 'putty-knives', 'masking']),
+        ('Hang a shelf', ['plugs', 'screwdrivers', 'measure-knife']), ('Freshen bathroom tiles', ['grout-pen', 'seal-tape'])]
 
-# old contact page now lives on Find a handyman
-(ROOT / 'contact.html').write_text('<!DOCTYPE html><html lang="en-SG"><head><meta charset="utf-8"><title>Contact · I.Fixify</title><meta http-equiv="refresh" content="0; url=handymen.html#contact"><link rel="canonical" href="handymen.html"></head><body><p><a href="handymen.html#contact">Contact I.Fixify</a></p></body></html>\n')
+HOW = [['Cut out the old sealant and wipe the gap dry.', 'Run masking tape along both sides.', 'Squeeze one steady line of sealant and smooth it once with a wet finger.', 'Pull the tape off straight away. Keep it dry for a day.'],
+       ['Scrape off anything loose and brush out the dust.', 'Press filler in and level it with the wide knife.', 'When it is dry, sand it flat. Fill again if it has sunk.', 'Tape the edges, then paint.'],
+       ['Mark both holes and check that the marks are level.', 'Check for pipes and cables. Never drill the household shelter.', 'Drill to the length of the plug and push the plug in flush.', 'Drive the screws, hang the shelf, then load it a little at a time.'],
+       ['Scrub the grout and let it dry overnight.', 'Run the pen along each line and wipe the tile before it dries.', 'Clean and dry the edge of the basin or tub.', 'Press the sealing tape into the corner, from the middle outwards.']]
 
 # ---------------- Home ----------------
-P = 'assets/photos/'
-FIXCARDS = [('plumbing', 'tap', 'A kitchen tap over a sink', 'Leaks and plumbing', 'Dripping taps, ceiling leaks, choked drains and running toilets. We find where the water comes from, not just where it shows.'),
-            ('electrical', 'electrician', 'An electrician testing wiring', 'Power and lights', 'Power trips, dead sockets, new lights and points. New wiring is done by a licensed electrical worker.'),
-            ('aircon', 'aircon', 'A technician working on an aircon unit', 'Aircon', 'Dripping units, weak cooling, servicing and new installs by a trained installer.'),
-            ('handyman', 'fix-wall', 'A handyman fixing a fitting to a wall', 'Odd jobs', 'TV and shelf mounting, curtain tracks, doors, hinges and locks. The list on your fridge, done in one visit.'),
-            ('tiling', 'bathroom', 'A bright bathroom with marble tiles and a glass shower', 'Tiles and waterproofing', 'Hollow or popping tiles, regrouting and wet-area leaks, fixed before they spread.'),
-            ('painting', 'painting', 'A hand rolling white paint onto a wall', 'Painting and touch-ups', 'Patch and paint one wall or the whole flat, with mould treatment where it is needed.')]
-SLIDES = [('hero-condo', 'A bright condo living room with a cream sofa'), ('hero-city', 'A living room with a city view'), ('hero-bright', 'A sunny living room with soft chairs')]
-page('index.html', 'I.Fixify · Handyman and home repairs in Singapore', 'I.Fixify is a Singapore handyman for leaks, power trips, aircon, doors, tiles and painting, with renovation when you need it. Plus free must-know guides and 3D tools.',
-f"""<section class="show" aria-label="Introduction">
-  <div class="slides">{''.join(f'<img src="{P}{f}.jpg" alt="{alt}" width="2000" height="1333"{" fetchpriority=high" if i == 0 else ""} style="--n:{i}">' for i, (f, alt) in enumerate(SLIDES))}</div>
-  <div class="container">
-    <h1 class="words">Your home, <em>fixed</em> like it’s our own.</h1>
-    <div class="row" data-enter><p class="lead">Leaks, power trips, aircon, doors, tiles and paint. Send a photo and we tell you what it needs.</p>
-      <div class="acts"><a class="pill light" href="handymen.html">Find a handyman {AR}</a><a class="pill clear" href="guide.html">Fixing tips</a></div></div>
+SERVICES = [('tap', P + 'tap.jpg', 'Leaks and plumbing', 'Taps, ceiling leaks, choked drains and running toilets.'),
+            ('power', P + 'electrician.jpg', 'Power and lights', 'Power trips, sockets, switches and lights, by a licensed electrical worker.'),
+            ('aircon', G + 'tip-aircon.jpg', 'Aircon', 'Dripping units, weak cooling, servicing and new units.'),
+            ('mount', P + 'hang.jpg', 'Mounting and odd jobs', 'TVs, shelves, curtain tracks, hinges and locks.'),
+            ('tiles', P + 'bathroom.jpg', 'Tiles and waterproofing', 'Hollow tiles, regrouting and wet-area leaks.'),
+            ('cabinet', P + 'measure.jpg', 'Carpentry', 'Cabinets, wardrobes and repairs to built-ins.'),
+            ('paint', P + 'painting.jpg', 'Painting', 'One wall or the whole flat, with mould treatment first.'),
+            ('reno', P + 'kitchen-island.jpg', 'Renovation works', 'A new kitchen or bathroom, hacking, or the whole flat.')]
+spots = ''.join(f'<button type="button" class="spot" data-f="{f[0]}" style="left:{f[3]}%;top:{f[4]}%;--i:{i}"><span class="vh">{f[1]}</span></button>' for i, f in enumerate(FAULTS))
+data = json.dumps({f[0]: dict(n=f[1], x=f[3], y=f[4], z=f[5], c=f[8], w=f[9], who=f[10]) for f in FAULTS}, ensure_ascii=False)
+page('index.html', 'I.Fixify · Handyman in Singapore for HDB flats and condos', 'I.Fixify is a handyman for HDB flats and condos in Singapore. Tap what is broken, see what to check first and who should fix it, then send us the job.',
+f"""<section class="hero" id="home">
+  <div class="wrap">
+    <div class="intro"><h1>The handyman for every room</h1><p class="lead">For HDB flats and condos across Singapore. Tap what’s broken to see what to check, if it can wait, and who should fix it.</p></div>
+    <div class="house" id="house"><div class="cam">{img('assets/home/home-1600.webp', 'Cutaway of a home with twelve things to fix: a stained kitchen ceiling, mould, a wardrobe door, a dripping aircon, a hanging light, a tap, a toilet, a floor trap, a tripped power board, a crooked TV, a sagging door and lifting tiles', 1600, 1166, False, ' srcset="assets/home/home-900.webp 900w, assets/home/home-1600.webp 1600w" sizes="(min-width:64rem) 62vw, 100vw" fetchpriority=high')}{spots}</div></div>
+    <div class="side">
+      <ul class="pick" id="pick">{''.join(f'<li><button type="button" data-f="{f[0]}">{f[2]}</button></li>' for f in FAULTS)}<li><a href="handymen.html#job">Something else</a></li></ul>
+      <a class="btn dark tray" id="tray" href="handymen.html#job" hidden></a>
+      <div class="answer" id="answer" hidden><button type="button" class="back" id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Whole home</button>
+        <h2 tabindex="-1" id="aName"></h2><dl><dt>Check first</dt><dd id="aCheck"></dd><dt>Can it wait?</dt><dd id="aWait"></dd><dt>Who fixes it</dt><dd id="aWho"></dd></dl>
+        <p class="acts"><a class="btn dark" id="aAsk" href="handymen.html#job">Ask us to fix it</a><button type="button" class="btn line" id="aAdd" aria-pressed="false">Add to my list</button><button type="button" class="back" id="aNext">Next problem</button></p></div>
+    </div>
   </div>
-  <div class="dots" aria-hidden="true">{''.join(f'<i style="--n:{i}"></i>' for i in range(len(SLIDES)))}</div>
 </section>
+<section class="urgent" aria-label="Urgent numbers"><div class="wrap"><p><b>Call these first in an emergency.</b></p><p>No power at all: <a href="tel:18007788888">SP Group 1800 778 8888</a></p><p>Smell of gas: <a href="tel:18007521800">SP Group 1800 752 1800</a></p><p>Fire or danger: <a href="tel:995">995</a></p><p>Burst pipe or locked out? <a href="handymen.html#urgent">Send an urgent job</a></p></div></section>
 
-<section class="statement"><div class="container">
-  <p class="reveal">We fix <span class="chip"><img src="{P}tap.jpg" alt="" width="96" height="48"></span> the drip, the trip <span class="chip"><img src="{P}breakers.jpg" alt="" width="96" height="48"></span> and the squeak <span class="chip"><img src="{P}hang.jpg" alt="" width="96" height="48"></span>, <span class="muted">and leave the place cleaner than we found it.</span></p>
+<section class="services"><div class="wrap">
+  <h2>What we fix and renovate</h2>
+  <div class="swap" aria-hidden="true">{''.join(f'<img src="{s[1]}" alt="" width="1400" height="930" loading="lazy"{" class=on" if i == 0 else ""}>' for i, s in enumerate(SERVICES))}</div>
+  <ul>{''.join(f'<li><a href="handymen.html#job-{k}"><img src="{im}" alt="" width="1400" height="930" loading="lazy"><span><b>{t}</b><small>{d}</small></span>{AR}</a></li>' for k, im, t, d in SERVICES)}</ul>
 </div></section>
 
-<section><div class="container">
-  <div class="head reveal"><h2>What we <em>fix</em></h2><p>Six kinds of job make up most of our week. Scroll through them, then send us a photo of yours.</p></div>
-  <ol class="stack">{''.join(f'<li style="--i:{i}" id="fix-{k}"><article><figure class="frame"><img src="{P}{img}.jpg" alt="{alt}" width="1400" height="933" loading="lazy"></figure><div class="txt"><span class="no">0{i + 1}</span><h3>{t}</h3><p>{d}</p><a class="pill ghost" href="handymen.html#{k}">Find help with {t.split(" and ")[0].lower()}</a></div></article></li>' for i, (k, img, alt, t, d) in enumerate(FIXCARDS))}</ol>
+<section class="list"><div class="wrap">
+  <div><h2>Send the whole list at once</h2><p>Most homes have more than one thing waiting. Pick every job, say where you live and when you are free, and it becomes one message.</p>{ask('', 'Make my list', 'btn yel')}</div>
+  <div class="bubble" id="demo"><p>Hi I.Fixify, I need help with:</p><ul><li>TV, shelf or curtain track</li><li>Door or lock</li><li>Dripping tap</li></ul><p>Where: HDB flat, Tengah<br>When: Saturday, morning</p><p>I’ll send 2 photos next.</p></div>
 </div></section>
 
-<section class="band" aria-labelledby="reno"><figure><img src="{P}hero-bright.jpg" alt="" width="2000" height="1333" loading="lazy"></figure>
-  <div class="container"><h2 id="reno" class="reveal">When it’s time to <em>renovate</em></h2>
-  <p class="reveal">The team that fixes your tap can redo the kitchen. We plan it with you in 3D first, so you see it before we start.</p>
-  <p class="reveal"><a class="pill light" href="handymen.html#renovation">Talk about a renovation</a><a class="pill clear" href="plan.html">Plan my flat in 3D</a></p></div>
-</section>
-
-<section><div class="container">
-  <div class="head reveal"><h2>From our <em>toolbox</em></h2><p>The sealants, tapes and tools our handymen use, for the jobs you would rather do yourself.</p></div>
-  <ul class="rail">{''.join(f'<li><a href="store.html"><figure class="frame"><img src="assets/gen/{img}.jpg" alt="{n}" width="1120" height="1400" loading="lazy"></figure><b>{n}</b><span>{sp}</span></a></li>' for img, c, n, sp, d in PRODUCTS[:7])}</ul>
-  <p class="reveal"><a class="pill solid" href="store.html" style="view-transition-name:vt-store-btn">Visit the store {AR}</a></p>
+<section class="kits"><div class="wrap">
+  <div class="head"><h2>Rather do it yourself?</h2><p>The parts for one job, picked together. Add a set, then change anything you like.</p></div>
+  <ul>{''.join(f'<li><a href="store.html#kit-{i}"><span class="trio n{len(ks)}">{"".join(img(G + k + ".jpg", "", 1120, 1400) for k in ks)}</span><b>{t}</b><small>{", ".join([PN[k] if j == 0 else PN[k][0].lower() + PN[k][1:] if not PN[k].startswith("PTFE") else PN[k] for j, k in enumerate(ks)])}</small></a></li>' for i, (t, ks) in enumerate(KITS))}</ul>
 </div></section>
 
-<section><div class="container">
-  <div class="head reveal"><h2>Check <em>before</em> you call</h2><p>Eight problems Singapore homes get most, with what you can safely check yourself.</p></div>
-  <ul class="tiles4">{''.join(f'<li class="reveal"><a href="guide.html#tip-{n + 1}"><figure class="frame"><img src="assets/gen/{TIPIMG[n]}.jpg" alt="" width="1400" height="930" loading="lazy"></figure><b>{FIXES[n][0]}</b></a></li>' for n in (0, 2, 3, 4))}</ul>
-  <p class="reveal"><a class="pill ghost" href="guide.html">All fixing tips {AR}</a></p>
+""" + close('Like it’s our own.', 'That is how we treat your home, from one loose hinge to a new kitchen.'),
+f'<script>window.FAULTS={data}</script><script src="house.js"></script>', cls='home')
+
+# ---------------- Fixing tips ----------------
+def tip(f):
+    k, n, s, x, y, z, im, signs, check, wait, who, parts = f
+    pr = ('<div class="parts"><b>Parts from our store</b>' + ''.join(f'<a href="store.html#add-{p}">{img(G + p + ".jpg", "", 1120, 1400)}{PN[p]}</a>' for p in parts) + '</div>') if parts else ''
+    return f'<details id="{k}" name="tip"><summary>{img(im)}<span><b>{n}</b><small>{signs}</small></span><i aria-hidden="true"></i></summary><div class="body">{img(im)}<div><dl><dt>Check first</dt><dd>{check}</dd><dt>Can it wait?</dt><dd>{wait}</dd><dt>Who fixes it</dt><dd>{who}</dd></dl>{pr}{ask(k, "Ask us to fix it", "btn dark")}</div></div></details>'
+page('guide.html', 'Fixing tips for Singapore homes · I.Fixify', 'Twelve common problems in Singapore homes: what to check first, if it can wait, and who is allowed to fix it.',
+f"""<section class="top"><div class="wrap"><h1>Fixing tips for twelve common problems</h1><p class="lead">Open the one you have. Each tells you what to check first, if it can wait, and who should fix it.</p></div></section>
+<section class="tips"><div class="wrap">{''.join(tip(f) for f in FAULTS)}
+<p class="fine">Who may do the work follows <a href="https://info.pub.gov.sg/compliance/plumbingworks/licensedplumbers">PUB</a>, <a href="https://ema.gov.sg/consumer-information/electricity/engaging-licensed-workers">EMA</a> and <a href="https://www.hdb.gov.sg/cs/infoweb/residential/living-in-an-hdb-flat/home-maintenance/home-care-guide/ceiling-leaks">HDB</a> guidance, checked 24 December 2026. Most photos here are illustrations made with AI.</p></div></section>
+""" + close('Not on the list?', 'Describe it and add a photo. We will tell you what it needs.'), '<script src="tips.js"></script>', img=G + 'tip-aircon.jpg')
+
+# ---------------- Store ----------------
+def item(p):
+    k, c, n, sp, d = p
+    return f'<li data-cat="{c}" data-id="{k}" data-name="{n}" data-know="{KNOW[k]}"><button type="button" class="zoom" aria-label="Larger photo and details: {n}">{img(G + k + ".jpg", "", 1120, 1400)}<span>Details</span></button><div><h3>{n}</h3><p class="spec">{sp}</p><p>{d}</p></div><div class="qty"><button type="button" class="btn line add">Add to list</button><div class="step" hidden><button type="button" class="less" aria-label="One less {n}">−</button><output aria-live="polite">1</output><button type="button" class="more" aria-label="One more {n}">+</button></div></div></li>'
+page('store.html', 'Handyman supplies store · I.Fixify', 'Sealants, tapes, fillers, fixings and hand tools for small home repairs in Singapore. Pick what you need and send one order.',
+f"""<section class="top shop"><div class="wrap"><h1>Handyman supplies for small repairs</h1><p class="lead">Pick what you need and send it as one order. We reply with the price and delivery before you pay for anything.</p>{img(G + 'flatlay.jpg', 'Sealant, caulking gun, tapes, putty knife, screwdrivers and wall plugs laid out in a row', 1400, 600, False)}</div></section>
+<section class="kitbar"><div class="wrap"><h2>Sets for one job</h2><ul>{''.join(f'<li><button type="button" data-kit="{",".join(ks)}"><span class="trio n{len(ks)}">{"".join(img(G + k + ".jpg", "", 1120, 1400) for k in ks)}</span><b>{t}</b><small>Add {len(ks)} items</small></button></li>' for t, ks in KITS)}</ul></div></section>
+<section class="shelf" id="shelf"><div class="wrap"><div class="head"><h2>All {len(PRODUCTS)} items</h2><div class="chips" role="group" aria-label="Show"><button type="button" aria-pressed="true" data-cat="all">Everything</button>{''.join(f'<button type="button" aria-pressed="false" data-cat="{k}">{t}</button>' for k, t in CATS)}</div></div>
+<ul class="goods">{''.join(item(p) for p in PRODUCTS)}</ul>
+<p class="fine">Product photos are illustrations made with AI, so the pack you receive may look different.</p></div></section>
+<section class="tips how" id="how"><div class="wrap"><div class="head"><h2>How to do each job</h2><p>Four steps for each set. If it looks like more than you want to take on, send it to us.</p></div>{''.join(f'<details name="how"><summary>{img(G + ks[0] + ".jpg", "", 1120, 1400)}<span><b>{t}</b><small>{len(ks)} items</small></span><i aria-hidden="true"></i></summary><div class="body"><span class="trio n{len(ks)}">{"".join(img(G + k + ".jpg", "", 1120, 1400) for k in ks)}</span><div><ol>{"".join(f"<li>{x}</li>" for x in HOW[i])}</ol></div></div></details>' for i, (t, ks) in enumerate(KITS))}</div></section>
+<dialog id="look" aria-labelledby="lookName"><button type="button" class="shut" aria-label="Close">×</button><img id="lookPic" alt="" width="1120" height="1400"><div><h2 id="lookName"></h2><p class="spec" id="lookSpec"></p><p id="lookUse"></p><h3>Good to know</h3><p id="lookKnow"></p><button type="button" class="btn dark" id="lookAdd">Add to list</button></div></dialog>
+<section class="basket" id="basket" hidden aria-label="Your order"><div class="wrap"><button type="button" id="basketOpen" aria-expanded="false" aria-controls="order"><b id="basketCount"></b><span>See my order</span></button>
+<div id="order" hidden><h2>Your order</h2><pre id="orderText"></pre><div class="send" data-send="orderText"></div><p class="also">Need a handyman too? <a href="handymen.html#job">Put both in one message</a></p></div></div></section>
+""" + close('Rather we fix it?', 'Send the job and leave the tools to us.'), '<script src="store.js"></script>', img=G + 'flatlay.jpg')
+
+# ---------------- Find a handyman ----------------
+TIMES = ['Morning', 'Afternoon', 'Evening']
+CARE = [('weekend', 'Works weekends'), ('licensed', 'Licensed trade'), ('mandarin', 'Speaks Mandarin'), ('malay', 'Speaks Malay'), ('tamil', 'Speaks Tamil'), ('seniors', 'Good with seniors')]
+def chips(name, kind, opts): return ''.join(f'<label class="chip"><input type="{kind}" name="{name}" value="{v}"{f" data-k={k}" if k else ""}><span>{v}</span></label>' for k, v in opts)
+WHO = [('Handyman', P + 'fix-wall.jpg', 'Mounting, doors, locks, hinges, curtain tracks and painting. Also replacing taps, mixers, shower heads and flushing parts, and clearing choked floor traps and toilets.'),
+       ('Licensed electrical worker', P + 'electrician.jpg', 'Any wiring. Adding or replacing sockets, switches and lighting points. Repairing breakers and the power board.'),
+       ('Licensed plumber', P + 'tap.jpg', 'Water supply pipes and storage water heaters.'),
+       ('Renovation contractor', P + 'plaster.jpg', 'Hacking, wet-area floors and full renovations. For an HDB flat, they must be in HDB’s Directory of Renovation Contractors.')]
+page('handymen.html', 'Find a handyman in Singapore · I.Fixify', 'Tell I.Fixify what needs fixing. Pick your jobs, home and timing, and send it as one message. See which jobs need a licensed electrician or plumber.',
+f"""<section class="top job" id="job"><div class="wrap">
+  <div class="opening"><h1>Find a handyman for your list</h1><a class="btn line" href="#call">Rather talk? Ask us to call you</a></div>
+  <form id="jobForm">
+    <div class="first" id="first" hidden><h2>Do this first</h2><ul><li><b>Water:</b> close the main valve, usually by the water meter outside your door.</li><li><b>Power:</b> switch it off at the board. Do not touch anything wet.</li><li><b>Gas or fire:</b> leave the home. Call <a href="tel:18007521800">SP Group 1800 752 1800</a> for gas or <a href="tel:995">995</a> for fire.</li></ul><p>Then send us your message. It will say it is urgent.</p><a class="btn dark" data-contact="phone" hidden>Call us</a></div>
+    <fieldset><legend>What needs fixing? <small>Pick as many as you like</small></legend><div class="opts">{chips('job', 'checkbox', JOBS)}</div></fieldset>
+    <fieldset><legend>Where is it?</legend><div class="opts">{chips('home', 'radio', [('', 'HDB flat'), ('', 'Condo'), ('', 'Landed house'), ('', 'Shop'), ('', 'Office'), ('', 'Other place')])}</div><label class="field"><span>Town or estate</span><input type="text" name="town" autocomplete="address-level2" maxlength="60"></label><p class="hint">More than one address? List them under “Anything else”.</p></fieldset>
+    <fieldset><legend>When suits you?</legend><div class="opts" id="days">{chips('day', 'checkbox', [('urgent', 'Today, it’s urgent'), ('any', 'Any day')])}</div><label class="field date"><span>Or a later date</span><input type="date" name="later" id="later" aria-describedby="laterNote"></label><p class="hint" id="laterNote" role="status"></p><p class="sub" id="timesLabel">Time of day</p><div class="opts" role="group" aria-labelledby="timesLabel">{chips('time', 'checkbox', [('', t) for t in TIMES])}</div><p class="hint">Pick every slot that works. We confirm the visit with you.</p></fieldset>
+    <fieldset><legend>How should we reply?</legend><div class="opts">{chips('reply', 'radio', [('', 'Message me'), ('call', 'Call me instead')])}</div><label class="field" id="callee" hidden><span>Name, number and a good time to call</span><input type="text" name="callee" autocomplete="off" maxlength="100"></label></fieldset>
+    <fieldset id="bagBox" hidden><legend>From the store</legend><div class="opts"><label class="chip"><input type="checkbox" name="bag" value="yes" checked><span id="bagText"></span></label></div></fieldset>
+    <fieldset><legend>Photos <small>Optional, up to 6</small></legend><ul class="shots" id="shots"></ul><label class="btn line file"><input type="file" id="photos" accept="image/*" multiple><span>Add photos</span></label><p class="hint" id="photoNote" role="status">One close up and one from further back helps most.</p></fieldset>
+    <details class="extra" id="extra"><summary><b>Door access and preferences</b> <small>Optional</small><i aria-hidden="true"></i></summary>
+    <fieldset><legend>Who opens the door?</legend><div class="opts">{chips('door', 'radio', [('me', 'I will'), ('', 'Family member'), ('', 'Tenant'), ('', 'Helper or staff')])}</div><label class="field" id="contact" hidden><span>Their name and phone number</span><input type="text" name="contact" autocomplete="off" maxlength="80"></label><label class="field"><span>Getting in</span><input type="text" name="access" autocomplete="off" maxlength="120" aria-describedby="accessNote"></label><p class="hint" id="accessNote">Such as visitor registration, parking, or more time to reach the door.</p></fieldset>
+    <fieldset><legend>What matters to you?</legend><div class="opts">{chips('care', 'checkbox', CARE)}</div></fieldset>
+    </details>
+    <label class="field"><span>Anything else</span><textarea name="note" rows="3" maxlength="400"></textarea></label>
+  </form>
+  <aside class="msg" id="message" aria-label="Your message"><h2>Your message</h2><pre id="jobText" aria-live="polite"></pre><div class="send" data-send="jobText"></div><p class="zh-only">这份留言用英文写，方便师傅阅读。</p></aside>
 </div></section>
+<a class="jobbar" id="jobBar" href="#message"><b id="jobCount"></b><span>See my message</span></a>
+<section class="after"><div class="wrap"><h2>What happens next</h2><ol><li><h3>You send the message</h3><p>Nothing is booked or charged yet.</p></li><li><h3>We reply with a price</h3><p>If the photos are not enough, we ask you or arrange a look.</p></li><li><h3>You agree the price and time</h3><p>No work starts before you say yes.</p></li><li><h3>We fix it and you check it</h3><p>Try the tap, door or light before we leave.</p></li></ol></div></section>
+<section class="team" id="team" hidden><div class="wrap"><h2>Our handymen</h2><div class="chips" id="teamFilter" role="group" aria-label="Show handymen who"></div><ul id="teamList"></ul><p id="teamNone" hidden>No one matches all of that. Take one filter off, or send your message above and we will find someone.</p></div></section>
+<section class="who"><div class="wrap"><div class="head"><h2>Who may fix what</h2><p>Some jobs in Singapore need a licence. We do the handyman work and bring in the licensed trade when a job needs one.</p></div>
+<ul>{''.join(f'<li>{img(im)}<div><h3>{t}</h3><p>{d}</p></div></li>' for t, im, d in WHO)}</ul>
+<p class="fine">From <a href="https://info.pub.gov.sg/compliance/plumbingworks/licensedplumbers">PUB</a>, <a href="https://ema.gov.sg/consumer-information/electricity/engaging-licensed-workers">EMA</a> and <a href="https://www.mynicehome.gov.sg/hdb-how-to/renovate-your-flat/">HDB</a> guidance, checked 24 December 2026.</p></div></section>""",
+'<script src="job.js"></script><script src="team.js"></script>', img=P + 'electrician.jpg')
+(ROOT / 'contact.html').write_text('<!DOCTYPE html><html lang="en-SG"><head><meta charset="utf-8"><title>Contact · I.Fixify</title><meta http-equiv="refresh" content="0; url=handymen.html#job"><link rel="canonical" href="handymen.html"></head><body><p><a href="handymen.html#job">Contact I.Fixify</a></p></body></html>\n')
 
-<section class="match"><div class="container">
-  <figure class="frame unveil"><img src="{P}fix-wall.jpg" alt="A handyman fixing a fitting to a wall" width="1400" height="946" loading="lazy"></figure>
-  <div class="reveal"><h2>Choose <em>who</em> comes to your home</h2><p>Filter our handymen by the job and by what matters to you.</p>
-    <p class="tags">{''.join(f'<a href="handymen.html">{t}</a>' for k, t in TRAITS)}</p>
-    <a class="pill solid" href="handymen.html">Find a handyman {AR}</a></div>
-</div></section>
-
-""" + call('Something <em>broken?</em> Send us a photo.', 'Send a photo on WhatsApp', 'a home repair').replace('<section class="call">', f'<section class="call photo"><figure><img src="{P}hang.jpg" alt="" width="1600" height="1073" loading="lazy"></figure>'),
-'', img='assets/photos/hero-condo.jpg')
-
+# ---------------- AR visualiser ----------------
+page('visualise.html', 'AR visualiser · I.Fixify', 'See furniture, appliances and tiles at real size in your own room through your phone camera, on iPhone and Android.',
+f"""<section class="top"><div class="wrap"><h1>See furniture and tiles in your own room</h1><p class="lead">Point your phone at the floor and place a sofa, a fridge or a whole floor of tiles at real size.</p><p class="acts"><a class="btn dark" href="ar.html">Open the camera</a><a class="btn line" href="photo.html">Use a room photo</a></p></div></section>
+<section class="who"><div class="wrap"><div class="head"><h2>Three ways to try it</h2></div><ul>
+<li>{img('assets/room-living2.jpg', '', 720, 954)}<div><h3><a href="ar.html">Furniture and appliances</a></h3><p>52 pieces from brands sold in Singapore, at each maker’s listed size.</p></div></li>
+<li>{img('assets/tile-terrazzo.jpg', '', 480, 480)}<div><h3><a href="ar.html?tab=tile">Tiles</a></h3><p>Tap the four corners of the floor, then pick a tile, size and grout colour.</p></div></li>
+<li>{img('assets/photo-room.jpg', '', 720, 900)}<div><h3><a href="photo.html">A room photo</a></h3><p>No AR on your phone? Snap the room and change its floor and walls.</p></div></li></ul>
+<p class="fine">A bright room and a rug or a few objects help the phone find the floor. Move it slowly for a few seconds before placing anything.</p></div></section>""", img='assets/photos/living-modern.jpg')
 print('pages written')
